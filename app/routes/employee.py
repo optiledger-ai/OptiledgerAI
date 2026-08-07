@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
@@ -10,10 +10,9 @@ from app.schemas.employee import (
 
 from app.services.employee_service import (
     get_all_employees,
-    get_employee_by_id,
     create_employee,
     update_employee,
-    delete_employee
+    soft_delete_employee
 )
 
 router = APIRouter(
@@ -22,6 +21,10 @@ router = APIRouter(
 )
 
 
+# =====================================================
+# GET ALL EMPLOYEES
+# =====================================================
+
 @router.get(
     "/",
     response_model=list[EmployeeResponse]
@@ -29,35 +32,18 @@ router = APIRouter(
 def list_employees(
     db: Session = Depends(get_db)
 ):
+
     return get_all_employees(db)
 
 
-@router.get(
-    "/{employee_id}",
-    response_model=EmployeeResponse
-)
-def get_employee(
-    employee_id: int,
-    db: Session = Depends(get_db)
-):
-
-    employee = get_employee_by_id(
-        db,
-        employee_id
-    )
-
-    if employee is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee not found"
-        )
-
-    return employee
-
+# =====================================================
+# CREATE EMPLOYEE
+# =====================================================
 
 @router.post(
     "/",
-    response_model=EmployeeResponse
+    response_model=EmployeeResponse,
+    status_code=201
 )
 def add_employee(
     employee: EmployeeCreate,
@@ -70,6 +56,10 @@ def add_employee(
     )
 
 
+# =====================================================
+# UPDATE EMPLOYEE
+# =====================================================
+
 @router.put(
     "/{employee_id}",
     response_model=EmployeeResponse
@@ -80,40 +70,26 @@ def edit_employee(
     db: Session = Depends(get_db)
 ):
 
-    updated = update_employee(
+    return update_employee(
         db,
         employee_id,
         employee
     )
 
-    if updated is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee not found"
-        )
 
-    return updated
-
+# =====================================================
+# SOFT DELETE EMPLOYEE
+# =====================================================
 
 @router.delete(
     "/{employee_id}"
 )
-def remove_employee(
+def delete_employee(
     employee_id: int,
     db: Session = Depends(get_db)
 ):
 
-    deleted = delete_employee(
+    return soft_delete_employee(
         db,
         employee_id
     )
-
-    if deleted is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee not found"
-        )
-
-    return {
-        "message": "Employee deleted successfully"
-    }
