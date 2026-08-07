@@ -1,0 +1,82 @@
+body {
+    background-color: #f8f9fa;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.btn-primary {
+    border-radius: 8px;
+}
+
+.nav-link.active {
+    background-color: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.nav-link:hover {
+    background-color: rgba(255,255,255,0.10);
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+/* Sidebar */
+
+.nav-link {
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.nav-link:hover {
+    background: rgba(255,255,255,0.12);
+    color: white;
+}
+
+.nav-link.active {
+    background: rgba(255,255,255,0.18);
+    font-weight: 600;
+}
+
+.bg-dark {
+    background-color: #212529 !important;
+}
+
+/* Dashboard cards */
+
+.card {
+    border-radius: 14px;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+/* Page spacing */
+
+h2 {
+    font-weight: 700;
+}
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+}
+
+.sidebar .nav-link {
+    padding: 12px 15px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255,255,255,.12);
+}
+
+.navbar {
+    height: 70px;
+}
