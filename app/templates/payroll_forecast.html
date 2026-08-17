@@ -1,0 +1,1031 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Employee Cost Forecasting - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-graph-up-arrow text-primary me-2"></i>
+
+                Employee Cost Forecasting
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Forecast future payroll and employee-related
+                statutory costs using historical payroll data.
+
+            </p>
+
+        </div>
+
+
+        {% if result.available %}
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            Forecast Period:
+            {{ result.next_period.period_label }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+
+    {% if result.available %}
+
+
+    <!-- =====================================================
+         FORECAST CONTROLS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/payroll/forecast"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-8">
+
+                    <label
+                        for="periods"
+                        class="form-label fw-semibold"
+                    >
+
+                        Historical Payroll Periods
+
+                    </label>
+
+                    <select
+                        id="periods"
+                        name="periods"
+                        class="form-select"
+                    >
+
+                        <option
+                            value="3"
+                            {% if periods == 3 %}selected{% endif %}
+                        >
+                            Last 3 payroll periods
+                        </option>
+
+                        <option
+                            value="6"
+                            {% if periods == 6 %}selected{% endif %}
+                        >
+                            Last 6 payroll periods
+                        </option>
+
+                        <option
+                            value="9"
+                            {% if periods == 9 %}selected{% endif %}
+                        >
+                            Last 9 payroll periods
+                        </option>
+
+                        <option
+                            value="12"
+                            {% if periods == 12 %}selected{% endif %}
+                        >
+                            Last 12 payroll periods
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-4">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-arrow-repeat me-1"></i>
+
+                        Update Forecast
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORECAST SUMMARY
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- EMPLOYEE COUNT -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Forecast Employees
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+
+                        {{ result.forecast.employee_count }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Expected employee count
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GROSS PAYROLL -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Forecast Gross Payroll
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+
+                        {{ "{:,.2f}".format(
+                            result.forecast.gross
+                        ) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Expected gross payroll
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Forecast PAYE
+                    </p>
+
+                    <h3 class="fw-bold text-danger mb-0">
+
+                        {{ "{:,.2f}".format(
+                            result.forecast.paye
+                        ) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Expected PAYE liability
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NET PAYROLL -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Forecast Net Payroll
+                    </p>
+
+                    <h3 class="fw-bold text-success mb-0">
+
+                        {{ "{:,.2f}".format(
+                            result.forecast.net
+                        ) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Expected net payroll
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORECAST BREAKDOWN
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-bar-chart-line me-2"></i>
+
+                Forecast Cost Breakdown
+
+            </h5>
+
+            <small class="text-muted">
+
+                Expected employee and statutory payroll costs
+                for {{ result.next_period.period_label }}.
+
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+
+                <!-- Gross -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Gross Payroll
+                        </small>
+
+                        <strong class="fs-5">
+                            {{ "{:,.2f}".format(
+                                result.forecast.gross
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Employee Pension -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Employee Pension
+                        </small>
+
+                        <strong class="fs-5 text-primary">
+                            {{ "{:,.2f}".format(
+                                result.forecast.employee_pension
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Employer Pension -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Employer Pension
+                        </small>
+
+                        <strong class="fs-5 text-primary">
+                            {{ "{:,.2f}".format(
+                                result.forecast.employer_pension
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NHF -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            NHF
+                        </small>
+
+                        <strong class="fs-5 text-warning">
+                            {{ "{:,.2f}".format(
+                                result.forecast.nhf
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NHIS -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            NHIS
+                        </small>
+
+                        <strong class="fs-5 text-success">
+                            {{ "{:,.2f}".format(
+                                result.forecast.nhis
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Deductions -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Total Deductions
+                        </small>
+
+                        <strong class="fs-5 text-dark">
+                            {{ "{:,.2f}".format(
+                                result.forecast.deductions
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Net -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Net Payroll
+                        </small>
+
+                        <strong class="fs-5 text-success">
+                            {{ "{:,.2f}".format(
+                                result.forecast.net
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Data Periods -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Historical Periods
+                        </small>
+
+                        <strong class="fs-5">
+                            {{ result.historical_periods }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORECAST MOVEMENTS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-arrow-left-right me-2"></i>
+
+                Forecast vs Latest Payroll
+
+            </h5>
+
+            <small class="text-muted">
+
+                Percentage movement between the latest payroll
+                and the forecast.
+
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+
+                <!-- Gross Movement -->
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <small class="text-muted d-block">
+                            Gross Payroll
+                        </small>
+
+                        <strong
+                            class="
+                                fs-5
+                                {% if result.movements.gross > 0 %}
+                                    text-success
+                                {% elif result.movements.gross < 0 %}
+                                    text-danger
+                                {% else %}
+                                    text-muted
+                                {% endif %}
+                            "
+                        >
+
+                            {{ "{:+.2f}".format(
+                                result.movements.gross
+                            ) }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PAYE Movement -->
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <small class="text-muted d-block">
+                            PAYE
+                        </small>
+
+                        <strong
+                            class="
+                                fs-5
+                                {% if result.movements.paye > 0 %}
+                                    text-danger
+                                {% elif result.movements.paye < 0 %}
+                                    text-success
+                                {% else %}
+                                    text-muted
+                                {% endif %}
+                            "
+                        >
+
+                            {{ "{:+.2f}".format(
+                                result.movements.paye
+                            ) }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Deductions Movement -->
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <small class="text-muted d-block">
+                            Deductions
+                        </small>
+
+                        <strong
+                            class="
+                                fs-5
+                                {% if result.movements.deductions > 0 %}
+                                    text-warning
+                                {% elif result.movements.deductions < 0 %}
+                                    text-success
+                                {% else %}
+                                    text-muted
+                                {% endif %}
+                            "
+                        >
+
+                            {{ "{:+.2f}".format(
+                                result.movements.deductions
+                            ) }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Net Movement -->
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3 text-center">
+
+                        <small class="text-muted d-block">
+                            Net Payroll
+                        </small>
+
+                        <strong
+                            class="
+                                fs-5
+                                {% if result.movements.net > 0 %}
+                                    text-success
+                                {% elif result.movements.net < 0 %}
+                                    text-danger
+                                {% else %}
+                                    text-muted
+                                {% endif %}
+                            "
+                        >
+
+                            {{ "{:+.2f}".format(
+                                result.movements.net
+                            ) }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         FORECAST EXPLANATION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-lightbulb me-2 text-warning"></i>
+
+                Forecast Explanation
+
+            </h5>
+
+            <small class="text-muted">
+                Plain-English interpretation of the forecast.
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="alert alert-light border mb-0">
+
+                <div class="d-flex">
+
+                    <i
+                        class="
+                            bi
+                            bi-info-circle
+                            text-primary
+                            fs-4
+                            me-3
+                        "
+                    ></i>
+
+                    <div>
+
+                        <strong>
+                            AI-assisted forecast
+                        </strong>
+
+                        <p class="mb-0 mt-1">
+
+                            {{ explanation }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DATA READINESS / CONFIDENCE
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex align-items-start">
+
+                {% if confidence.level == "high" %}
+
+                    <i
+                        class="
+                            bi
+                            bi-check-circle-fill
+                            text-success
+                            fs-3
+                            me-3
+                        "
+                    ></i>
+
+                {% elif confidence.level == "medium" %}
+
+                    <i
+                        class="
+                            bi
+                            bi-exclamation-circle-fill
+                            text-warning
+                            fs-3
+                            me-3
+                        "
+                    ></i>
+
+                {% else %}
+
+                    <i
+                        class="
+                            bi
+                            bi-info-circle-fill
+                            text-info
+                            fs-3
+                            me-3
+                        "
+                    ></i>
+
+                {% endif %}
+
+
+                <div>
+
+                    <h6 class="fw-bold mb-1">
+
+                        Forecast Data Readiness:
+
+                        {{ confidence.label }}
+
+                    </h6>
+
+                    <p class="text-muted mb-0 small">
+
+                        {{ confidence.message }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         HISTORICAL PAYROLL
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-clock-history me-2"></i>
+
+                Historical Payroll Used
+
+            </h5>
+
+            <small class="text-muted">
+
+                Payroll history used to produce the baseline forecast.
+
+            </small>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Period
+                            </th>
+
+                            <th class="text-end">
+                                Employees
+                            </th>
+
+                            <th class="text-end">
+                                Gross Payroll
+                            </th>
+
+                            <th class="text-end">
+                                PAYE
+                            </th>
+
+                            <th class="text-end">
+                                Deductions
+                            </th>
+
+                            <th class="text-end">
+                                Net Payroll
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in result.history %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ item.period_label }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.employee_count }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.gross) }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.paye) }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.deductions) }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                {{ "{:,.2f}".format(item.net) }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DISCLAIMER
+    ====================================================== -->
+
+    <div class="alert alert-light border mb-4">
+
+        <div class="d-flex">
+
+            <i class="bi bi-info-circle text-secondary fs-4 me-3"></i>
+
+            <div>
+
+                <strong>
+                    Forecasting note
+                </strong>
+
+                <p class="mb-0 mt-1 small text-muted">
+
+                    This is a transparent baseline forecast based on
+                    historical payroll data. It is an indicative
+                    planning estimate and does not replace payroll
+                    calculations, statutory assessments or management
+                    approval.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/payroll/anomalies"
+            class="btn btn-outline-info"
+        >
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            Payroll Anomalies
+
+        </a>
+
+
+        <a
+            href="/reports/filing-exports"
+            class="btn btn-outline-secondary"
+        >
+
+            <i class="bi bi-file-earmark-arrow-down me-1"></i>
+
+            Filing & Export
+
+        </a>
+
+
+        <a
+            href="/reports"
+            class="btn btn-outline-dark"
+        >
+
+            <i class="bi bi-folder2-open me-1"></i>
+
+            Reports
+
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================================
+         NO HISTORICAL DATA
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-graph-up fs-1 text-muted"></i>
+
+            <h5 class="fw-bold mt-3">
+                Insufficient Payroll History
+            </h5>
+
+            <p class="text-muted mb-4">
+                At least one processed payroll run is required
+                before employee cost forecasting can be performed.
+            </p>
+
+
+            <a
+                href="/payroll"
+                class="btn btn-primary"
+            >
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Go to Payroll
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

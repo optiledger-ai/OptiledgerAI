@@ -1,0 +1,1079 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Payroll Register - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-table me-2"></i>
+
+                Payroll Register
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Detailed employee-by-employee payroll register.
+
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+
+            <!-- Back to Report Centre -->
+
+            <a
+                href="/reports"
+                class="btn btn-outline-secondary"
+            >
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Report Centre
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+     REGISTER ACTIONS
+============================================================= -->
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    <!-- Back to Report Centre -->
+    <a
+        href="/reports"
+        class="btn btn-outline-secondary"
+    >
+        <i class="bi bi-arrow-left me-1"></i>
+        Report Centre
+    </a>
+
+    <!-- View Payroll Run -->
+    {% if payroll_run %}
+    <a
+        href="/payroll/view/{{ payroll_run.id }}"
+        class="btn btn-outline-primary"
+    >
+        <i class="bi bi-eye me-1"></i>
+        View Payroll Run
+    </a>
+    {% endif %}
+
+    <!-- Excel -->
+    {% if payroll_run %}
+    <a
+        href="/payroll/view/{{ payroll_run.id }}/register/excel"
+        class="btn btn-success"
+    >
+        <i class="bi bi-file-earmark-excel me-1"></i>
+        Export Excel
+    </a>
+    {% endif %}
+
+    <!-- CSV -->
+    {% if payroll_run %}
+    <a
+        href="/payroll/view/{{ payroll_run.id }}/register/csv"
+        class="btn btn-outline-success"
+    >
+        <i class="bi bi-filetype-csv me-1"></i>
+        Export CSV
+    </a>
+    {% endif %}
+
+    <!-- PDF -->
+    {% if payroll_run %}
+    <a
+        href="/payroll/view/{{ payroll_run.id }}/register/pdf"
+        class="btn btn-danger"
+    >
+        <i class="bi bi-file-earmark-pdf me-1"></i>
+        Export PDF
+    </a>
+    {% endif %}
+
+</div>
+
+    <!-- =====================================================
+         PAYROLL RUN SELECTOR
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-lg-7">
+
+                    <label
+                        for="payrollRunSelector"
+                        class="form-label fw-semibold"
+                    >
+
+                        Select Payroll Run
+
+                    </label>
+
+
+                    <select
+                        id="payrollRunSelector"
+                        class="form-select"
+                        onchange="changePayrollRun(this.value)"
+                    >
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                            {% if selected_payroll
+                               and run.id == selected_payroll.id %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ run.period_month }}/{{ run.period_year }}
+
+                            {% if run.status %}
+                                — {{ run.status|title }}
+                            {% endif %}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-5">
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a
+                            href="/reports"
+                            class="btn btn-outline-secondary"
+                        >
+
+                            <i class="bi bi-grid me-1"></i>
+
+                            Report Centre
+
+                        </a>
+
+
+                        {% if selected_payroll %}
+
+                        <a
+                            href="/payroll/view/{{ selected_payroll.id }}"
+                            class="btn btn-outline-primary"
+                        >
+
+                            <i class="bi bi-eye me-1"></i>
+
+                            View Payroll
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ERROR MESSAGE
+    ====================================================== -->
+
+    {% if error_message %}
+
+    <div class="alert alert-danger">
+
+        <i class="bi bi-exclamation-triangle me-2"></i>
+
+        {{ error_message }}
+
+    </div>
+
+    {% endif %}
+
+
+    {% if selected_payroll %}
+
+
+    <!-- =====================================================
+         SELECTED PAYROLL PERIOD
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <small class="text-muted">
+                        Selected Payroll Period
+                    </small>
+
+                    <h4 class="fw-bold mb-1">
+
+                        {{ selected_payroll.period_month }}/
+                        {{ selected_payroll.period_year }}
+
+                    </h4>
+
+                    <span class="text-muted">
+
+                        Payroll Run #{{ selected_payroll.id }}
+
+                    </span>
+
+                </div>
+
+
+                <div class="mt-3 mt-md-0">
+
+                    {% set status =
+                        (selected_payroll.status or "draft").lower()
+                    %}
+
+                    {% if status == "processed" %}
+
+                        <span class="badge bg-success px-3 py-2">
+
+                            <i class="bi bi-check-circle me-1"></i>
+
+                            Processed & Locked
+
+                        </span>
+
+                    {% elif status == "approved" %}
+
+                        <span class="badge bg-primary px-3 py-2">
+
+                            <i class="bi bi-check2-circle me-1"></i>
+
+                            Approved
+
+                        </span>
+
+                    {% elif status == "validated" %}
+
+                        <span class="badge bg-info text-dark px-3 py-2">
+
+                            <i class="bi bi-shield-check me-1"></i>
+
+                            Validated
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-secondary px-3 py-2">
+
+                            <i class="bi bi-pencil me-1"></i>
+
+                            Draft
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- Employees -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Employees
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                {{ total_employees }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-primary fs-2">
+
+                            <i class="bi bi-people"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employees on this payroll
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Gross -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Gross Payroll
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_gross or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-info fs-2">
+
+                            <i class="bi bi-cash-stack"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Total gross earnings
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                PAYE
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_paye or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-danger fs-2">
+
+                            <i class="bi bi-receipt"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employee PAYE liability
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Net -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Net Payroll
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_net or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-success fs-2">
+
+                            <i class="bi bi-wallet2"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Total employee net pay
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DEDUCTION SUMMARY
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-file-earmark-text me-2"></i>
+
+                Deduction Summary
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">
+                        Employee Pension
+                    </small>
+
+                    <div class="fw-bold fs-5">
+
+                        ₦{{ "{:,.2f}".format(
+                            total_employee_pension or 0
+                        ) }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">
+                        NHF
+                    </small>
+
+                    <div class="fw-bold fs-5">
+
+                        ₦{{ "{:,.2f}".format(
+                            total_nhf or 0
+                        ) }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">
+                        NHIS
+                    </small>
+
+                    <div class="fw-bold fs-5">
+
+                        ₦{{ "{:,.2f}".format(
+                            total_nhis or 0
+                        ) }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-muted">
+                        Total Deductions
+                    </small>
+
+                    <div class="fw-bold fs-5 text-danger">
+
+                        ₦{{ "{:,.2f}".format(
+                            total_deductions or 0
+                        ) }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYROLL REGISTER
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-table me-2"></i>
+
+                        Employee Payroll Register
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        {{ selected_payroll.period_month }}/
+                        {{ selected_payroll.period_year }}
+
+                        ·
+
+                        {{ total_employees }} employees
+
+                    </small>
+
+                </div>
+
+
+                <div class="d-flex gap-2 mt-2 mt-md-0">
+
+                    <!-- Excel -->
+
+                    <a
+                        href="/payroll/view/{{ selected_payroll.id }}/register/excel"
+                        class="btn btn-sm btn-outline-success"
+                    >
+
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+
+                        Excel
+
+                    </a>
+
+
+                    <!-- CSV -->
+
+                    <a
+                        href="/payroll/view/{{ selected_payroll.id }}/register/csv"
+                        class="btn btn-sm btn-outline-primary"
+                    >
+
+                        <i class="bi bi-filetype-csv me-1"></i>
+
+                        CSV
+
+                    </a>
+
+
+                    <!-- PDF -->
+
+                    <a
+                        href="/payroll/view/{{ selected_payroll.id }}/register/pdf"
+                        class="btn btn-sm btn-outline-danger"
+                    >
+
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+
+                        PDF
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if payroll_items %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="table table-hover table-sm
+                           align-middle mb-0"
+                >
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Staff No.
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Designation
+                            </th>
+
+                            <th class="text-end">
+                                Gross Salary
+                            </th>
+
+                            <th class="text-end">
+                                Taxable Income
+                            </th>
+
+                            <th class="text-end">
+                                Employee Pension
+                            </th>
+
+                            <th class="text-end">
+                                Employer Pension
+                            </th>
+
+                            <th class="text-end">
+                                NHF
+                            </th>
+
+                            <th class="text-end">
+                                NHIS
+                            </th>
+
+                            <th class="text-end">
+                                PAYE
+                            </th>
+
+                            <th class="text-end">
+                                Other Deductions
+                            </th>
+
+                            <th class="text-end">
+                                Total Deductions
+                            </th>
+
+                            <th class="text-end">
+                                Net Salary
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for row in payroll_items %}
+
+                        {% set item = row[0] %}
+                        {% set employee = row[1] %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td>
+
+                                <div class="fw-semibold">
+
+                                    {{ employee.first_name }}
+                                    {{ employee.last_name }}
+
+                                </div>
+
+                                {% if employee.email %}
+
+                                <small class="text-muted">
+
+                                    {{ employee.email }}
+
+                                </small>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ employee.staff_no }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ employee.department or "—" }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ employee.designation or "—" }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.gross_salary or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.taxable_income or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.employee_pension or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.employer_pension or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.nhf or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.nhis or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end fw-semibold">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.paye or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.other_deductions or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end fw-semibold">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.total_deductions or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end fw-bold">
+
+                                ₦{{ "{:,.2f}".format(
+                                    item.net_salary or 0
+                                ) }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center p-5 text-muted">
+
+                <i class="bi bi-table fs-1"></i>
+
+                <h5 class="mt-3">
+
+                    No Payroll Items
+
+                </h5>
+
+                <p class="mb-0">
+
+                    There are no employee payroll records
+                    for this payroll run.
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ACTIONS
+    ====================================================== -->
+
+    <div class="d-flex flex-wrap gap-2 mb-5">
+
+        <a
+            href="/reports"
+            class="btn btn-outline-secondary"
+        >
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back to Report Centre
+
+        </a>
+
+
+        <a
+            href="/payroll/view/{{ selected_payroll.id }}"
+            class="btn btn-primary"
+        >
+
+            <i class="bi bi-eye me-1"></i>
+
+            View Payroll Run
+
+        </a>
+
+
+        <a
+            href="/reports/paye"
+            class="btn btn-outline-danger"
+        >
+
+            <i class="bi bi-receipt me-1"></i>
+
+            PAYE Analysis
+
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+    <!-- =====================================================
+         NO PAYROLL
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+
+            <h4 class="mt-3">
+
+                No Payroll Run Selected
+
+            </h4>
+
+            <p class="text-muted">
+
+                Return to the Report Centre and select
+                a payroll run.
+
+            </p>
+
+            <a
+                href="/reports"
+                class="btn btn-primary"
+            >
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Back to Report Centre
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     PAYROLL RUN SELECTOR SCRIPT
+========================================================== -->
+
+<script>
+
+function changePayrollRun(payrollRunId) {
+
+    if (!payrollRunId) {
+        return;
+    }
+
+    window.location.href =
+        "/payroll/view/" +
+        payrollRunId +
+        "/register";
+}
+
+</script>
+
+{% endblock %}

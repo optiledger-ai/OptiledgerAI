@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Create Payroll Run - OptiLedger AI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Create Payroll Run
+            </h2>
+
+            <p class="text-muted mb-0">
+                Generate a payroll run for a selected month.
+            </p>
+        </div>
+
+        <a href="/payroll"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Payroll
+
+        </a>
+
+    </div>
+
+
+    <!-- Payroll Creation Card -->
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7 col-xl-6">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-primary text-white py-3">
+
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-plus"></i>
+                        Payroll Period
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <form
+                        method="post"
+                        action="/payroll/create"
+                    >
+
+                        <!-- Year -->
+                        <div class="mb-4">
+
+                            <label
+                                for="year"
+                                class="form-label fw-semibold"
+                            >
+                                Payroll Year
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="year"
+                                name="year"
+                                required
+                            >
+
+                                <option value="">
+                                    Select year
+                                </option>
+
+                                {% for year in years %}
+
+                                <option value="{{ year }}">
+                                    {{ year }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Month -->
+                        <div class="mb-4">
+
+                            <label
+                                for="month"
+                                class="form-label fw-semibold"
+                            >
+                                Payroll Month
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="month"
+                                name="month"
+                                required
+                            >
+
+                                <option value="">
+                                    Select month
+                                </option>
+
+                                <option value="1">
+                                    January
+                                </option>
+
+                                <option value="2">
+                                    February
+                                </option>
+
+                                <option value="3">
+                                    March
+                                </option>
+
+                                <option value="4">
+                                    April
+                                </option>
+
+                                <option value="5">
+                                    May
+                                </option>
+
+                                <option value="6">
+                                    June
+                                </option>
+
+                                <option value="7">
+                                    July
+                                </option>
+
+                                <option value="8">
+                                    August
+                                </option>
+
+                                <option value="9">
+                                    September
+                                </option>
+
+                                <option value="10">
+                                    October
+                                </option>
+
+                                <option value="11">
+                                    November
+                                </option>
+
+                                <option value="12">
+                                    December
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Information -->
+                        <div class="alert alert-info">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <strong>Important:</strong>
+
+                            Creating a payroll run will calculate payroll
+                            for all active employees using their current
+                            compensation records.
+
+                            <br><br>
+
+                            The new payroll will initially be created as
+                            <strong>Draft</strong> and can then be validated
+                            and approved.
+
+                        </div>
+
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a
+                                href="/payroll"
+                                class="btn btn-outline-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >
+
+                                <i class="bi bi-calculator"></i>
+                                Generate Payroll
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

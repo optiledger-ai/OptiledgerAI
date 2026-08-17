@@ -1,0 +1,583 @@
+{% extends "layout.html" %}
+
+{% block title %}Payroll Runs - OptiLedger AI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-cash-stack me-2 text-primary"></i>
+                Payroll Runs
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create, review and manage payroll runs.
+            </p>
+        </div>
+
+        <a
+            href="/payroll/create"
+            class="btn btn-primary"
+        >
+            <i class="bi bi-calendar-plus me-1"></i>
+            Create Payroll Run
+        </a>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAYROLL SUMMARY CARDS -->
+    <!-- ================================================= -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- Total Runs -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Payroll Runs
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                {{ runs|length }}
+                            </h3>
+
+                        </div>
+
+                        <div class="text-primary fs-2">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Processed Runs -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Processed
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                {{
+                                    runs
+                                    | selectattr("status", "equalto", "processed")
+                                    | list
+                                    | length
+                                }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-success fs-2">
+                            <i class="bi bi-lock-fill"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Draft Runs -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Draft
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                {{
+                                    runs
+                                    | selectattr("status", "equalto", "draft")
+                                    | list
+                                    | length
+                                }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-secondary fs-2">
+                            <i class="bi bi-file-earmark"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Approved Runs -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Approved
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                {{
+                                    runs
+                                    | selectattr("status", "equalto", "approved")
+                                    | list
+                                    | length
+                                }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-warning fs-2">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAYROLL RUNS TABLE -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+                        Payroll History
+                    </h5>
+
+                    <small class="text-muted">
+                        All payroll runs created in OptiLedger AI
+                    </small>
+
+                </div>
+
+                <span class="badge bg-light text-dark border px-3 py-2">
+
+                    <i class="bi bi-database me-1"></i>
+
+                    {{ runs|length }}
+                    {% if runs|length == 1 %}
+                        Run
+                    {% else %}
+                        Runs
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if runs %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th class="ps-4">
+                                #
+                            </th>
+
+                            <th>
+                                Payroll Period
+                            </th>
+
+                            <th>
+                                Employees
+                            </th>
+
+                            <th>
+                                Gross Payroll
+                            </th>
+
+                            <th>
+                                PAYE
+                            </th>
+
+                            <th>
+                                Deductions
+                            </th>
+
+                            <th>
+                                Net Payroll
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-end pe-4">
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for run in runs %}
+
+                        <tr>
+
+                            <!-- RUN ID -->
+
+                            <td class="ps-4">
+
+                                <span class="text-muted">
+                                    #{{ run.id }}
+                                </span>
+
+                            </td>
+
+
+                            <!-- PAYROLL PERIOD -->
+
+                            <td>
+
+                                <div class="fw-semibold">
+
+                                    {{ run.period_year }}
+
+                                    /
+
+                                    {{ "%02d"|format(run.period_month) }}
+
+                                </div>
+
+                                <small class="text-muted">
+
+                                    {% if run.period_month == 1 %}
+                                        January
+                                    {% elif run.period_month == 2 %}
+                                        February
+                                    {% elif run.period_month == 3 %}
+                                        March
+                                    {% elif run.period_month == 4 %}
+                                        April
+                                    {% elif run.period_month == 5 %}
+                                        May
+                                    {% elif run.period_month == 6 %}
+                                        June
+                                    {% elif run.period_month == 7 %}
+                                        July
+                                    {% elif run.period_month == 8 %}
+                                        August
+                                    {% elif run.period_month == 9 %}
+                                        September
+                                    {% elif run.period_month == 10 %}
+                                        October
+                                    {% elif run.period_month == 11 %}
+                                        November
+                                    {% elif run.period_month == 12 %}
+                                        December
+                                    {% endif %}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- EMPLOYEES -->
+
+                            <td>
+
+                                <span class="fw-semibold">
+
+                                    {{ run.employee_count or 0 }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- GROSS -->
+
+                            <td>
+
+                                <span class="fw-semibold">
+
+                                    ₦{{ "{:,.2f}".format(
+                                        run.total_gross|float
+                                    ) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- PAYE -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(
+                                    run.total_paye|float
+                                ) }}
+
+                            </td>
+
+
+                            <!-- TOTAL DEDUCTIONS -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(
+                                    run.total_deductions|float
+                                ) }}
+
+                            </td>
+
+
+                            <!-- NET -->
+
+                            <td>
+
+                                <span class="fw-semibold">
+
+                                    ₦{{ "{:,.2f}".format(
+                                        run.total_net|float
+                                    ) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if run.status == "draft" %}
+
+                                    <span class="badge bg-secondary px-3 py-2">
+                                        <i class="bi bi-file-earmark me-1"></i>
+                                        Draft
+                                    </span>
+
+                                {% elif run.status == "approved" %}
+
+                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Approved
+                                    </span>
+
+                                {% elif run.status == "processed" %}
+
+                                    <span class="badge bg-success px-3 py-2">
+                                        <i class="bi bi-lock-fill me-1"></i>
+                                        Processed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-dark px-3 py-2">
+                                        {{ run.status|upper }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTION -->
+
+                            <td class="text-end pe-4">
+
+                                <a
+                                    href="/payroll/view/{{ run.id }}"
+                                    class="btn btn-sm btn-outline-primary"
+                                >
+
+                                    <i class="bi bi-eye me-1"></i>
+
+                                    View
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <!-- ================================================= -->
+            <!-- EMPTY STATE -->
+            <!-- ================================================= -->
+
+            <div class="text-center py-5">
+
+                <div class="mb-3">
+
+                    <i
+                        class="bi bi-calendar-x text-muted"
+                        style="font-size: 3rem;"
+                    ></i>
+
+                </div>
+
+                <h5 class="fw-bold">
+                    No Payroll Runs Yet
+                </h5>
+
+                <p class="text-muted mb-4">
+
+                    There are currently no payroll runs in the system.
+
+                </p>
+
+                <a
+                    href="/payroll/create"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-calendar-plus me-1"></i>
+
+                    Create Your First Payroll Run
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- INFORMATION -->
+    <!-- ================================================= -->
+
+    <div class="alert alert-info border-0 shadow-sm mt-4">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+
+            <div>
+
+                <strong>Payroll workflow:</strong>
+
+                Draft
+
+                <i class="bi bi-arrow-right mx-1"></i>
+
+                Validate
+
+                <i class="bi bi-arrow-right mx-1"></i>
+
+                Approve
+
+                <i class="bi bi-arrow-right mx-1"></i>
+
+                Processed &amp; Locked
+
+                <br>
+
+                <small class="text-muted">
+
+                    Processed payrolls are locked and can no longer be
+                    modified.
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

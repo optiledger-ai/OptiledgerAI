@@ -20,6 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    """Add audit columns to employees table."""
 
     op.add_column(
         "employees",
@@ -27,8 +28,8 @@ def upgrade() -> None:
             "is_active",
             sa.Boolean(),
             nullable=False,
-            server_default=sa.true()
-        )
+            server_default=sa.true(),
+        ),
     )
 
     op.add_column(
@@ -36,9 +37,9 @@ def upgrade() -> None:
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
-            nullable=True
-        )
+            server_default=sa.func.now(),
+            nullable=True,
+        ),
     )
 
     op.add_column(
@@ -46,13 +47,14 @@ def upgrade() -> None:
         sa.Column(
             "updated_at",
             sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
-            nullable=True
-        )
+            server_default=sa.func.now(),
+            nullable=True,
+        ),
     )
 
 
 def downgrade() -> None:
+    """Remove audit columns from employees table."""
 
     op.drop_column("employees", "updated_at")
     op.drop_column("employees", "created_at")

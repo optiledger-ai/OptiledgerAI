@@ -1,0 +1,965 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Payroll AI Assistant - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-robot text-primary me-2"></i>
+                Payroll AI Assistant
+            </h2>
+
+            <p class="text-muted mb-0">
+                Ask questions about payroll, PAYE, employee costs,
+                salary movements and payroll forecasts.
+            </p>
+
+        </div>
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i>
+            Data-grounded
+        </span>
+
+    </div>
+
+
+    <!-- =====================================================
+         QUESTION INPUT
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="post"
+                action="/reports/payroll/questions"
+            >
+
+                <label
+                    for="question"
+                    class="form-label fw-semibold"
+                >
+                    Ask a payroll question
+                </label>
+
+                <div class="input-group input-group-lg">
+
+                    <input
+                        type="text"
+                        id="question"
+                        name="question"
+                        class="form-control"
+                        placeholder="e.g. Why did payroll increase this month?"
+                        value="{{ question or '' }}"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+
+                        <i class="bi bi-send me-1"></i>
+
+                        Ask
+
+                    </button>
+
+                </div>
+
+                <small class="text-muted d-block mt-2">
+
+                    Answers are generated from OptiLedger AI payroll
+                    and reporting data.
+
+                </small>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUGGESTED QUESTIONS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-stars me-2"></i>
+                Suggested Questions
+            </h5>
+
+            <small class="text-muted">
+                Examples of questions you can ask.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <!-- Summary -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-bar-chart me-2 text-primary"></i>
+                            Payroll Summary
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            What is the latest payroll summary?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Variance -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-arrow-left-right me-2 text-warning"></i>
+                            Payroll Variance
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            Why did payroll increase this month?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Salary -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-cash-stack me-2 text-success"></i>
+                            Salary Movements
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            Which employees had the largest salary increases?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PAYE -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-receipt me-2 text-danger"></i>
+                            PAYE
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            What was our PAYE in the latest payroll?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Forecast -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-graph-up-arrow me-2 text-primary"></i>
+                            Forecast
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            What is the forecast payroll for next month?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Headcount -->
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <h6 class="fw-bold">
+                            <i class="bi bi-people me-2 text-info"></i>
+                            Headcount
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            How many employees are on the latest payroll?
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ANSWER
+    ====================================================== -->
+
+    {% if result %}
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-chat-left-text me-2"></i>
+                        Payroll AI Response
+                    </h5>
+
+                    {% if result.success %}
+
+                    <small class="text-muted">
+                        Intent:
+                        {{ result.intent|replace("_", " ")|title }}
+                    </small>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if result.success %}
+
+                <span class="badge bg-success-subtle text-success border">
+                    Answered
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-warning-subtle text-warning border">
+                    Review
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% if question %}
+
+            <div class="border rounded p-3 mb-4 bg-light">
+
+                <small class="text-muted d-block mb-1">
+                    Your question
+                </small>
+
+                <strong>
+                    {{ question }}
+                </strong>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="d-flex align-items-start">
+
+                <div
+                    class="
+                        bg-primary-subtle
+                        rounded-circle
+                        p-3
+                        me-3
+                    "
+                >
+
+                    <i class="bi bi-robot text-primary fs-4"></i>
+
+                </div>
+
+
+                <div class="flex-grow-1">
+
+                    <h6 class="fw-bold mb-2">
+                        Answer
+                    </h6>
+
+                    <p class="mb-0">
+
+                        {{ answer }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DATA RESULT
+    ====================================================== -->
+
+    {% if result.data %}
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-database-check me-2 text-success"></i>
+
+                Supporting Data
+
+            </h5>
+
+            <small class="text-muted">
+
+                Underlying data used by the payroll question engine.
+
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% if result.intent == "summary" %}
+
+            <div class="row g-3">
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Payroll Period
+                        </small>
+
+                        <strong>
+                            {{ result.data.period }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Employees
+                        </small>
+
+                        <strong>
+                            {{ result.data.employees }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Gross Payroll
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.gross) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            PAYE
+                        </small>
+
+                        <strong class="text-danger">
+                            {{ "{:,.2f}".format(result.data.paye) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Employee Pension
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.employee_pension) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Employer Pension
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.employer_pension) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Total Deductions
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.deductions) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Net Payroll
+                        </small>
+
+                        <strong class="text-success">
+                            {{ "{:,.2f}".format(result.data.net) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% elif result.intent == "salary_movements" %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Staff No.
+                            </th>
+
+                            <th class="text-end">
+                                Previous
+                            </th>
+
+                            <th class="text-end">
+                                Current
+                            </th>
+
+                            <th class="text-end">
+                                Change
+                            </th>
+
+                            <th class="text-end">
+                                Change %
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in result.data %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ item.employee }}
+                            </td>
+
+                            <td>
+                                {{ item.staff_no }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.previous) }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.current) }}
+                            </td>
+
+                            <td
+                                class="
+                                    text-end
+                                    fw-semibold
+                                    {% if item.change > 0 %}
+                                        text-success
+                                    {% elif item.change < 0 %}
+                                        text-danger
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if item.change > 0 %}+{% endif %}
+
+                                {{ "{:,.2f}".format(item.change) }}
+
+                            </td>
+
+                            <td class="text-end">
+
+                                {% if item.change_percent > 0 %}
+
+                                <span class="text-success">
+                                    +{{ "{:,.2f}".format(item.change_percent) }}%
+                                </span>
+
+                                {% else %}
+
+                                <span class="text-danger">
+                                    {{ "{:,.2f}".format(item.change_percent) }}%
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% elif result.intent == "employee" %}
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Employee
+                        </small>
+
+                        <strong>
+                            {{ result.data.employee }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Staff No.
+                        </small>
+
+                        <strong>
+                            {{ result.data.staff_no }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Payroll Period
+                        </small>
+
+                        <strong>
+                            {{ result.data.period }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Gross
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.gross) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            PAYE
+                        </small>
+
+                        <strong class="text-danger">
+                            {{ "{:,.2f}".format(result.data.paye) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Deductions
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.deductions) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Net Salary
+                        </small>
+
+                        <strong class="text-success">
+                            {{ "{:,.2f}".format(result.data.net) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% elif result.intent == "forecast" %}
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Forecast Period
+                        </small>
+
+                        <strong>
+                            {{ result.data.next_period.period_label }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Forecast Employees
+                        </small>
+
+                        <strong>
+                            {{ result.data.forecast.employee_count }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Historical Periods
+                        </small>
+
+                        <strong>
+                            {{ result.data.historical_periods }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Forecast Gross
+                        </small>
+
+                        <strong>
+                            {{ "{:,.2f}".format(result.data.forecast.gross) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Forecast PAYE
+                        </small>
+
+                        <strong class="text-danger">
+                            {{ "{:,.2f}".format(result.data.forecast.paye) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Forecast Net
+                        </small>
+
+                        <strong class="text-success">
+                            {{ "{:,.2f}".format(result.data.forecast.net) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% elif result.intent == "variance" %}
+
+            <div class="alert alert-light border mb-0">
+
+                <strong>
+                    Variance Summary
+                </strong>
+
+                <p class="mb-0 mt-2">
+                    {{ result.answer }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         AI NOTICE
+    ====================================================== -->
+
+    <div class="alert alert-light border mb-4">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-shield-check text-success fs-4 me-3"></i>
+
+            <div>
+
+                <strong>
+                    Data-grounded payroll assistant
+                </strong>
+
+                <p class="mb-0 mt-1 small text-muted">
+                    Responses are generated from OptiLedger AI payroll
+                    records and existing reporting/forecasting services.
+                    The assistant does not alter payroll figures.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/payroll/anomalies"
+            class="btn btn-outline-info"
+        >
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Payroll Anomalies
+        </a>
+
+
+        <a
+            href="/reports/payroll/variance"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-bar-chart-steps me-1"></i>
+            Payroll Variance
+        </a>
+
+
+        <a
+            href="/reports/payroll/forecast"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-graph-up-arrow me-1"></i>
+            Cost Forecast
+        </a>
+
+
+        <a
+            href="/reports"
+            class="btn btn-outline-dark"
+        >
+            <i class="bi bi-folder2-open me-1"></i>
+            Reports
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

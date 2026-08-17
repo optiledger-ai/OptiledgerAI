@@ -1,0 +1,1036 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Tax / Employee Reconciliation - OptiLedger AI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-check2-square text-primary me-2"></i>
+
+                Tax / Employee Reconciliation
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Reconcile employee payroll figures against
+                payroll control totals.
+
+            </p>
+
+        </div>
+
+
+        {% if selected_payroll %}
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- =====================================================
+         PAYROLL SELECTION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/reconciliation"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-8">
+
+                    <label
+                        for="payroll_run_id"
+                        class="form-label fw-semibold"
+                    >
+                        Payroll Run
+                    </label>
+
+                    <select
+                        id="payroll_run_id"
+                        name="payroll_run_id"
+                        class="form-select"
+                    >
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                            {% if selected_payroll and run.id == selected_payroll.id %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ run.period_month }}/{{ run.period_year }}
+                            -
+                            {{ (run.status or "draft")|title }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-4">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-arrow-repeat me-1"></i>
+
+                        Run Reconciliation
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    {% if selected_payroll %}
+
+
+    <!-- =====================================================
+         RECONCILIATION STATUS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div
+            class="
+                card-body
+                {% if is_balanced %}
+                    bg-success bg-opacity-10
+                {% else %}
+                    bg-danger bg-opacity-10
+                {% endif %}
+            "
+        >
+
+            <div class="d-flex align-items-center">
+
+                <div class="me-3">
+
+                    {% if is_balanced %}
+
+                    <i class="bi bi-check-circle-fill text-success fs-1"></i>
+
+                    {% else %}
+
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div>
+
+                    <h4
+                        class="
+                            fw-bold
+                            mb-1
+                            {% if is_balanced %}
+                                text-success
+                            {% else %}
+                                text-danger
+                            {% endif %}
+                        "
+                    >
+
+                        Reconciliation:
+                        {{ reconciliation_status }}
+
+                    </h4>
+
+                    <p class="mb-0 text-muted">
+
+                        Employee-level payroll figures have been
+                        compared with the payroll control totals.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- Employees -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Employees
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+                        {{ employee_count }}
+                    </h3>
+
+                    <small class="text-muted">
+                        Employees reconciled
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Gross -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Gross Payroll
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+
+                        &#8358;{{ "{:,.2f}".format(employee_gross or 0) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Employee-level total
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        PAYE
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+
+                        &#8358;{{ "{:,.2f}".format(employee_paye or 0) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Employee-level total
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Net -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Net Payroll
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+
+                        &#8358;{{ "{:,.2f}".format(employee_net or 0) }}
+
+                    </h3>
+
+                    <small class="text-muted">
+
+                        Employee-level total
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         CONTROL RECONCILIATION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-clipboard-check me-2"></i>
+
+                Payroll Control Reconciliation
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Reconciliation Item
+                            </th>
+
+                            <th class="text-end">
+                                Employee Total
+                            </th>
+
+                            <th class="text-end">
+                                Payroll Total
+                            </th>
+
+                            <th class="text-end">
+                                Difference
+                            </th>
+
+                            <th class="text-center">
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        <!-- Gross -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                Gross Salary
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_gross or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_gross or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(gross_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if gross_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- PAYE -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                PAYE
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_paye or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_paye or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(paye_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if paye_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Employee Pension -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                Employee Pension
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_pension or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_employee_pension or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(pension_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if pension_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Employer Pension -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                Employer Pension
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_employer_pension or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_employer_pension or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employer_pension_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if employer_pension_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- NHF -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                NHF
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_nhf or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_nhf or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(nhf_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if nhf_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- NHIS -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                NHIS
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_nhis or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_nhis or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(nhis_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if nhis_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Total Deductions -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                Total Deductions
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_deductions or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_deductions or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(deductions_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if deductions_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Net Salary -->
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                Net Salary
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_net or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(payroll_net or 0) }}
+                            </td>
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(net_difference or 0) }}
+                            </td>
+
+                            <td class="text-center">
+
+                                {% if net_difference|abs <= 0.01 %}
+                                    <span class="badge bg-success">
+                                        Balanced
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Variance
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         EMPLOYEE RECONCILIATION REGISTER
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-people me-2"></i>
+
+                    Employee Tax Reconciliation
+
+                </h5>
+
+                <span class="text-muted">
+
+                    {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if employee_rows %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Staff No.
+                            </th>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th class="text-end">
+                                Gross
+                            </th>
+
+                            <th class="text-end">
+                                Taxable Income
+                            </th>
+
+                            <th class="text-end">
+                                PAYE
+                            </th>
+
+                            <th class="text-end">
+                                Pension
+                            </th>
+
+                            <th class="text-end">
+                                NHF
+                            </th>
+
+                            <th class="text-end">
+                                NHIS
+                            </th>
+
+                            <th class="text-end">
+                                Total Ded.
+                            </th>
+
+                            <th class="text-end">
+                                Net Salary
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for row in employee_rows %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td class="fw-semibold">
+                                {{ row.staff_no }}
+                            </td>
+
+
+                            <td>
+
+                                <div class="fw-semibold">
+                                    {{ row.employee_name }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ row.designation }}
+                                </small>
+
+                            </td>
+
+
+                            <td>
+                                {{ row.department }}
+                            </td>
+
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(row.gross or 0) }}
+                            </td>
+
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(row.taxable_income or 0) }}
+                            </td>
+
+
+                            <td class="text-end fw-semibold">
+                                &#8358;{{ "{:,.2f}".format(row.paye or 0) }}
+                            </td>
+
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(row.employee_pension or 0) }}
+                            </td>
+
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(row.nhf or 0) }}
+                            </td>
+
+
+                            <td class="text-end">
+                                &#8358;{{ "{:,.2f}".format(row.nhis or 0) }}
+                            </td>
+
+
+                            <td class="text-end fw-semibold">
+                                &#8358;{{ "{:,.2f}".format(row.total_deductions or 0) }}
+                            </td>
+
+
+                            <td class="text-end fw-bold">
+                                &#8358;{{ "{:,.2f}".format(row.net_salary or 0) }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+
+                    <tfoot>
+
+                        <tr class="table-light">
+
+                            <th colspan="4" class="text-end">
+                                TOTAL
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_gross or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_taxable_income or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_paye or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_pension or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_nhf or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_nhis or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_deductions or 0) }}
+                            </th>
+
+                            <th class="text-end">
+                                &#8358;{{ "{:,.2f}".format(employee_net or 0) }}
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="p-5 text-center text-muted">
+
+                <i class="bi bi-people fs-1"></i>
+
+                <h5 class="mt-3 fw-bold">
+                    No employee payroll data
+                </h5>
+
+                <p class="mb-0">
+                    The selected payroll does not contain
+                    employee records.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         ACTIONS
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/deductions"
+            class="btn btn-outline-secondary"
+        >
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Statutory Deductions
+
+        </a>
+
+
+        <a
+            href="/payroll/view/{{ selected_payroll.id }}/register"
+            class="btn btn-outline-dark"
+        >
+
+            <i class="bi bi-table me-1"></i>
+
+            Payroll Register
+
+        </a>
+
+
+        <a
+            href="/reports/paye?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-danger"
+        >
+
+            <i class="bi bi-receipt me-1"></i>
+
+            PAYE Analysis
+
+        </a>
+
+
+        <a
+            href="/reports/pension?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-primary"
+        >
+
+            <i class="bi bi-piggy-bank me-1"></i>
+
+            Pension Schedule
+
+        </a>
+
+
+        <a
+            href="/reports/nhf?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-warning"
+        >
+
+            <i class="bi bi-house-door me-1"></i>
+
+            NHF Schedule
+
+        </a>
+
+
+        <a
+            href="/reports/nhis?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-success"
+        >
+
+            <i class="bi bi-heart-pulse me-1"></i>
+
+            NHIS Schedule
+
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        <i class="bi bi-info-circle me-2"></i>
+
+        No payroll has been created yet.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

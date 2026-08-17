@@ -1,0 +1,898 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Payroll Variance Explanations - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-bar-chart-steps text-primary me-2"></i>
+                Payroll Variance Explanations
+            </h2>
+
+            <p class="text-muted mb-0">
+                Understand the major drivers behind changes in payroll
+                between reporting periods.
+            </p>
+
+        </div>
+
+        {% if selected_payroll %}
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+            <i class="bi bi-calendar3 me-1"></i>
+            Selected Payroll:
+            {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYROLL AVAILABLE
+    ====================================================== -->
+
+    {% if selected_payroll %}
+
+    <!-- =====================================================
+         PAYROLL SELECTION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/payroll/variance"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-9">
+
+                    <label
+                        for="payroll_run_id"
+                        class="form-label fw-semibold"
+                    >
+                        Payroll Run
+                    </label>
+
+                    <select
+                        id="payroll_run_id"
+                        name="payroll_run_id"
+                        class="form-select"
+                    >
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                        >
+                            {{ run.period_month }}/{{ run.period_year }}
+                            -
+                            {{ (run.status or "draft")|title }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+                        <i class="bi bi-search me-1"></i>
+                        Analyse Variance
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         VARIANCE AVAILABLE
+    ====================================================== -->
+
+    {% if result.available %}
+
+    <!-- =====================================================
+         PERIOD COMPARISON
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-5">
+
+                    <small class="text-muted d-block">
+                        Previous Payroll
+                    </small>
+
+                    <h4 class="fw-bold mb-0">
+                        {{ result.previous_period.label }}
+                    </h4>
+
+                </div>
+
+                <div class="col-md-2 text-center">
+
+                    <i class="bi bi-arrow-right fs-2 text-primary"></i>
+
+                </div>
+
+                <div class="col-md-5">
+
+                    <small class="text-muted d-block">
+                        Current Payroll
+                    </small>
+
+                    <h4 class="fw-bold mb-0">
+                        {{ result.current_period.label }}
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- GROSS -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Gross Payroll
+                    </p>
+
+                    <h3 class="fw-bold mb-1">
+                        {{ "{:,.2f}".format(result.payroll.current_gross) }}
+                    </h3>
+
+                    <small class="text-muted d-block">
+                        Previous:
+                        {{ "{:,.2f}".format(result.payroll.previous_gross) }}
+                    </small>
+
+                    <div class="mt-2">
+
+                        {% if result.payroll.gross_percentage > 0 %}
+
+                        <span class="badge bg-success-subtle text-success">
+                            +{{ "{:,.2f}".format(result.payroll.gross_percentage) }}%
+                        </span>
+
+                        {% elif result.payroll.gross_percentage < 0 %}
+
+                        <span class="badge bg-danger-subtle text-danger">
+                            {{ "{:,.2f}".format(result.payroll.gross_percentage) }}%
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-light text-muted border">
+                            0.00%
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NET -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Net Payroll
+                    </p>
+
+                    <h3 class="fw-bold mb-1">
+                        {{ "{:,.2f}".format(result.payroll.current_net) }}
+                    </h3>
+
+                    <small class="text-muted d-block">
+                        Previous:
+                        {{ "{:,.2f}".format(result.payroll.previous_net) }}
+                    </small>
+
+                    <div class="mt-2">
+
+                        {% if result.payroll.net_change > 0 %}
+
+                        <span class="badge bg-success-subtle text-success">
+                            +{{ "{:,.2f}".format(result.payroll.net_change) }}
+                        </span>
+
+                        {% elif result.payroll.net_change < 0 %}
+
+                        <span class="badge bg-danger-subtle text-danger">
+                            {{ "{:,.2f}".format(result.payroll.net_change) }}
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-light text-muted border">
+                            0.00
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HEADCOUNT -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Employee Count
+                    </p>
+
+                    <h3 class="fw-bold mb-1">
+                        {{ result.headcount.current }}
+                    </h3>
+
+                    <small class="text-muted d-block">
+                        Previous:
+                        {{ result.headcount.previous }}
+                    </small>
+
+                    <div class="mt-2">
+
+                        {% if result.headcount.change > 0 %}
+
+                        <span class="badge bg-success-subtle text-success">
+                            +{{ result.headcount.change }}
+                        </span>
+
+                        {% elif result.headcount.change < 0 %}
+
+                        <span class="badge bg-danger-subtle text-danger">
+                            {{ result.headcount.change }}
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-light text-muted border">
+                            0
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATUS -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Analysis Status
+                    </p>
+
+                    <h5 class="fw-bold mb-2">
+                        Variance Explained
+                    </h5>
+
+                    <small class="text-muted">
+                        Payroll movements have been analysed
+                        against the preceding payroll period.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MANAGEMENT EXPLANATION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-lightbulb text-warning me-2"></i>
+                Management Explanation
+            </h5>
+
+            <small class="text-muted">
+                Plain-English explanation of the payroll movement.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-light border mb-0">
+
+                <div class="d-flex align-items-start">
+
+                    <i class="bi bi-info-circle text-primary fs-4 me-3"></i>
+
+                    <div>
+
+                        <p class="mb-0">
+                            {{ result.explanation }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN VARIANCE DRIVERS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-diagram-3 me-2"></i>
+                Main Payroll Variance Drivers
+            </h5>
+
+            <small class="text-muted">
+                Factors contributing to the change in payroll.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if result.drivers %}
+
+            <div class="row g-4">
+
+                {% for driver in result.drivers %}
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex justify-content-between align-items-start">
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    {{ driver.name }}
+                                </h6>
+
+                                <small class="text-muted">
+                                    {{ driver.category|replace("_", " ")|title }}
+                                </small>
+
+                            </div>
+
+                            {% if driver.amount > 0 %}
+
+                            <strong class="text-success">
+                                +{{ "{:,.2f}".format(driver.amount) }}
+                            </strong>
+
+                            {% elif driver.amount < 0 %}
+
+                            <strong class="text-danger">
+                                {{ "{:,.2f}".format(driver.amount) }}
+                            </strong>
+
+                            {% else %}
+
+                            <strong class="text-muted">
+                                0.00
+                            </strong>
+
+                            {% endif %}
+
+                        </div>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            {{ driver.description }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-4">
+
+                <i class="bi bi-info-circle fs-2 text-muted"></i>
+
+                <p class="text-muted mt-2 mb-0">
+                    No significant employee-level drivers
+                    were identified.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         HEADCOUNT MOVEMENT
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-people me-2"></i>
+                Headcount Movement
+            </h5>
+
+            <small class="text-muted">
+                Employee count movement between payroll periods.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Previous
+                        </small>
+
+                        <strong class="fs-5">
+                            {{ result.headcount.previous }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Current
+                        </small>
+
+                        <strong class="fs-5">
+                            {{ result.headcount.current }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted d-block">
+                            Movement
+                        </small>
+
+                        {% if result.headcount.change > 0 %}
+
+                        <strong class="fs-5 text-success">
+                            +{{ result.headcount.change }}
+                        </strong>
+
+                        {% elif result.headcount.change < 0 %}
+
+                        <strong class="fs-5 text-danger">
+                            {{ result.headcount.change }}
+                        </strong>
+
+                        {% else %}
+
+                        <strong class="fs-5 text-muted">
+                            0
+                        </strong>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATUTORY VARIANCE
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-bank me-2"></i>
+                Statutory & Payroll Variance
+            </h5>
+
+            <small class="text-muted">
+                Comparison of major statutory obligations and payroll totals.
+            </small>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-end">Previous</th>
+                            <th class="text-end">Current</th>
+                            <th class="text-end">Variance</th>
+                            <th class="text-end">Change %</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in result.statutory %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ item.name }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.previous) }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(item.current) }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+
+                                {% if item.change > 0 %}
+
+                                <span class="text-success">
+                                    +{{ "{:,.2f}".format(item.change) }}
+                                </span>
+
+                                {% elif item.change < 0 %}
+
+                                <span class="text-danger">
+                                    {{ "{:,.2f}".format(item.change) }}
+                                </span>
+
+                                {% else %}
+
+                                <span class="text-muted">
+                                    0.00
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-end">
+
+                                {% if item.percentage > 0 %}
+
+                                <span class="text-success">
+                                    +{{ "{:,.2f}".format(item.percentage) }}%
+                                </span>
+
+                                {% elif item.percentage < 0 %}
+
+                                <span class="text-danger">
+                                    {{ "{:,.2f}".format(item.percentage) }}%
+                                </span>
+
+                                {% else %}
+
+                                <span class="text-muted">
+                                    0.00%
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATUTORY INSIGHTS
+    ====================================================== -->
+
+    {% if result.statutory_insights %}
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-chat-left-text me-2"></i>
+                Statutory Insights
+            </h5>
+
+            <small class="text-muted">
+                Plain-English interpretation of statutory movements.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            {% for insight in result.statutory_insights %}
+
+            <div class="border-start border-3 border-info ps-3 mb-3">
+
+                <p class="mb-0 text-muted small">
+                    {{ insight }}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         AI NOTE
+    ====================================================== -->
+
+    <div class="alert alert-light border mb-4">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-robot text-primary fs-4 me-3"></i>
+
+            <div>
+
+                <strong>
+                    AI-assisted variance analysis
+                </strong>
+
+                <p class="mb-0 mt-1 small text-muted">
+                    This analysis explains payroll movements using
+                    period-to-period payroll data. It supports management
+                    review and does not automatically amend payroll figures.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/payroll/anomalies?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-info"
+        >
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Payroll Anomalies
+        </a>
+
+        <a
+            href="/reports/payroll/forecast"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-graph-up-arrow me-1"></i>
+            Cost Forecast
+        </a>
+
+        <a
+            href="/reports/filing-exports?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-file-earmark-arrow-down me-1"></i>
+            Filing & Export
+        </a>
+
+        <a
+            href="/reports"
+            class="btn btn-outline-dark"
+        >
+            <i class="bi bi-folder2-open me-1"></i>
+            Reports
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+    <!-- =====================================================
+         VARIANCE NOT AVAILABLE
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-bar-chart-steps fs-1 text-muted"></i>
+
+            <h5 class="fw-bold mt-3">
+                Variance Analysis Not Available
+            </h5>
+
+            <p class="text-muted mb-4">
+                A preceding payroll period is required to explain
+                the movement in the selected payroll.
+            </p>
+
+            <a
+                href="/payroll"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Go to Payroll
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    {% else %}
+
+    <!-- =====================================================
+         NO PAYROLL SELECTED
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-file-earmark-x fs-1 text-muted"></i>
+
+            <h5 class="fw-bold mt-3">
+                No Payroll Available
+            </h5>
+
+            <p class="text-muted mb-4">
+                Select or create a payroll run before using
+                variance analysis.
+            </p>
+
+            <a
+                href="/payroll"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Go to Payroll
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

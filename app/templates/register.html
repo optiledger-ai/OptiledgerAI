@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Register - OptiLedger AI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="row justify-content-center align-items-center vh-100">
+
+        <div class="col-md-6 col-lg-5">
+
+            <div class="card shadow-lg border-0">
+
+                <div class="card-body p-5">
+
+                    <h2 class="text-center mb-2">
+                        OptiLedger AI
+                    </h2>
+
+                    <p class="text-center text-muted mb-4">
+                        Create your account
+                    </p>
+
+                    {% if error %}
+
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        {{ error }}
+                    </div>
+
+                    {% endif %}
+
+                    <form
+                        method="post"
+                        action="/auth/register"
+                    >
+
+                        <!-- Full Name -->
+
+                        <div class="mb-3">
+
+                            <label
+                                for="full_name"
+                                class="form-label"
+                            >
+                                Full Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="full_name"
+                                name="full_name"
+                                value="{{ full_name or '' }}"
+                                placeholder="Enter your full name"
+                                required
+                                autofocus
+                            >
+
+                        </div>
+
+
+                        <!-- Email -->
+
+                        <div class="mb-3">
+
+                            <label
+                                for="email"
+                                class="form-label"
+                            >
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                value="{{ email or '' }}"
+                                placeholder="Enter your email address"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- Password -->
+
+                        <div class="mb-4">
+
+                            <label
+                                for="password"
+                                class="form-label"
+                            >
+                                Password
+                            </label>
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                minlength="6"
+                                required
+                            >
+
+                            <div class="form-text">
+                                Password must contain at least 6 characters.
+                            </div>
+
+                        </div>
+
+
+                        <!-- Register Button -->
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
+
+                            <i class="bi bi-person-plus"></i>
+                            Create Account
+
+                        </button>
+
+                    </form>
+
+
+                    <hr class="my-4">
+
+
+                    <div class="text-center">
+
+                        <span class="text-muted">
+                            Already have an account?
+                        </span>
+
+                        <a
+                            href="/login"
+                            class="text-decoration-none"
+                        >
+                            Login
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

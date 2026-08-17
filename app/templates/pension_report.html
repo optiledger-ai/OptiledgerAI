@@ -1,0 +1,818 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Pension Schedule - OptiLedger AI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="bi bi-piggy-bank text-primary me-2"></i>
+
+                Pension Schedule
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Employee and employer pension contribution
+                schedule.
+
+            </p>
+
+        </div>
+
+
+        {% if latest_payroll %}
+
+        <span class="badge bg-light text-dark border
+                     px-3 py-2">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            Latest Payroll:
+            {{ latest_payroll.period_month }}/{{ latest_payroll.period_year }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYROLL RUN SELECTION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/pension"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-5 col-md-6">
+
+                    <label
+                        for="payroll_run_id"
+                        class="form-label fw-semibold"
+                    >
+
+                        Payroll Run
+
+                    </label>
+
+
+                    <select
+                        id="payroll_run_id"
+                        name="payroll_run_id"
+                        class="form-select"
+                    >
+
+                        <option value="0"
+                            {% if is_all_runs %}
+                                selected
+                            {% endif %}
+                        >
+
+                            All Payroll Runs
+
+                        </option>
+
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                            {% if not is_all_runs
+                                  and selected_payroll
+                                  and selected_payroll.id == run.id %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ run.period_month }}/{{ run.period_year }}
+
+                            -
+
+                            {{ (run.status or "draft")|title }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-3 col-md-6">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-funnel me-1"></i>
+
+                        Apply Selection
+
+                    </button>
+
+                </div>
+
+
+                <div class="col-lg-2 col-md-6">
+
+                    <a
+                        href="/reports"
+                        class="btn btn-outline-secondary w-100"
+                    >
+
+                        <i class="bi bi-arrow-left me-1"></i>
+
+                        Reports
+
+                    </a>
+
+                </div>
+
+
+                <div class="col-lg-2 col-md-6">
+
+                    <a
+                        href="/reports/pension/export?payroll_run_id={{ selected_run_id or 0 }}"
+                        class="btn btn-outline-success w-100"
+                    >
+
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+
+                        Export CSV
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CURRENT SELECTION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body py-3">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <div>
+
+                    <i class="bi bi-funnel text-primary me-2"></i>
+
+                    <strong>
+                        Current Selection:
+                    </strong>
+
+
+                    {% if is_all_runs %}
+
+                        <span class="ms-1">
+                            All Payroll Runs
+                        </span>
+
+                    {% elif selected_payroll %}
+
+                        <span class="ms-1">
+
+                            {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="ms-1">
+                            No Payroll
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if selected_payroll and not is_all_runs %}
+
+                    <span class="badge bg-success px-3 py-2">
+
+                        {{ (selected_payroll.status or "draft")|title }}
+
+                    </span>
+
+                {% elif is_all_runs %}
+
+                    <span class="badge bg-primary px-3 py-2">
+
+                        All Runs
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- Employees -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Employees
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                {{ employee_count }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-success fs-2">
+
+                            <i class="bi bi-people"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employees included in schedule
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pensionable Emoluments -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+
+                                Pensionable Emoluments
+
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_pensionable or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-primary fs-2">
+
+                            <i class="bi bi-wallet2"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Pensionable payroll base
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Employee Pension -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+
+                                Employee Pension
+
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_employee_pension or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-info fs-2">
+
+                            <i class="bi bi-person-check"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employee contribution
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Employer Pension -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex
+                                justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+
+                                Total Pension
+
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_pension or 0
+                                ) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-warning fs-2">
+
+                            <i class="bi bi-bank"></i>
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employee + employer contribution
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PENSION SCHEDULE TABLE
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        <i class="bi bi-table me-2"></i>
+
+                        Pension Contribution Schedule
+
+                    </h5>
+
+                    <small class="text-muted">
+
+                        Employee-level pension contributions
+
+                    </small>
+
+                </div>
+
+
+                <span class="badge bg-primary">
+
+                    {{ pension_rows|length }} Records
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if pension_rows %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                              table-bordered
+                              align-middle
+                              mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            {% if is_all_runs %}
+
+                            <th>
+                                Period
+                            </th>
+
+                            {% endif %}
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Employee ID
+                            </th>
+
+                            <th class="text-end">
+                                Pensionable Emoluments
+                            </th>
+
+                            <th class="text-end">
+                                Employee Pension
+                            </th>
+
+                            <th class="text-end">
+                                Employer Pension
+                            </th>
+
+                            <th class="text-end">
+                                Total Pension
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for row in pension_rows %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            {% if is_all_runs %}
+
+                            <td>
+
+                                {{ row.period }}
+
+                            </td>
+
+                            {% endif %}
+
+
+                            <td class="fw-semibold">
+
+                                {{ row.employee_name }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ row.employee_id }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    row.pensionable or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    row.employee_pension or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    row.employer_pension or 0
+                                ) }}
+
+                            </td>
+
+
+                            <td class="text-end fw-bold">
+
+                                ₦{{ "{:,.2f}".format(
+                                    row.total_pension or 0
+                                ) }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+
+                    <tfoot class="table-light">
+
+                        <tr>
+
+                            <th colspan="{% if is_all_runs %}4{% else %}3{% endif %}">
+
+                                TOTAL
+
+                            </th>
+
+
+                            <th class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_pensionable or 0
+                                ) }}
+
+                            </th>
+
+
+                            <th class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_employee_pension or 0
+                                ) }}
+
+                            </th>
+
+
+                            <th class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_employer_pension or 0
+                                ) }}
+
+                            </th>
+
+
+                            <th class="text-end">
+
+                                ₦{{ "{:,.2f}".format(
+                                    total_pension or 0
+                                ) }}
+
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+
+                <div class="text-muted fs-1 mb-3">
+
+                    <i class="bi bi-piggy-bank"></i>
+
+                </div>
+
+                <h5 class="fw-bold">
+
+                    No Pension Data Available
+
+                </h5>
+
+                <p class="text-muted mb-0">
+
+                    Process a payroll run to begin
+                    building the pension schedule.
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REPORT ACTIONS
+    ====================================================== -->
+
+    <div class="d-flex
+                justify-content-between
+                align-items-center
+                flex-wrap gap-2 mb-4">
+
+        <a
+            href="/reports"
+            class="btn btn-outline-secondary"
+        >
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back to Reports
+
+        </a>
+
+
+        <div class="d-flex gap-2">
+
+            <a
+                href="/reports/pension/export?payroll_run_id={{ selected_run_id or 0 }}"
+                class="btn btn-outline-success"
+            >
+
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+
+                Export CSV
+
+            </a>
+
+
+            <button
+                type="button"
+                class="btn btn-outline-dark"
+                onclick="window.print()"
+            >
+
+                <i class="bi bi-printer me-1"></i>
+
+                Print
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================================================
+     PRINT STYLES
+========================================================== -->
+
+<style>
+
+@media print {
+
+    body {
+
+        background: #fff !important;
+
+    }
+
+    .sidebar,
+    nav,
+    .navbar,
+    .btn,
+    form,
+    .card-header .badge {
+
+        display: none !important;
+
+    }
+
+    .card {
+
+        box-shadow: none !important;
+
+        border: 1px solid #ddd !important;
+
+    }
+
+    .container-fluid {
+
+        width: 100% !important;
+
+        max-width: 100% !important;
+
+    }
+
+}
+
+</style>
+
+
+{% endblock %}

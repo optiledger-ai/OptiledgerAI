@@ -4,7 +4,9 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
-from app.models.employee import Employee
+
+from app.services.employee_service import get_all_employees
+from app.services.dashboard_service import get_dashboard_summary
 
 router = APIRouter()
 
@@ -17,7 +19,9 @@ def employees_page(
     db: Session = Depends(get_db)
 ):
 
-    employees = db.query(Employee).all()
+    employees = get_all_employees(db)
+
+    summary = get_dashboard_summary(db)
 
     return templates.TemplateResponse(
         request=request,
@@ -25,7 +29,7 @@ def employees_page(
         context={
             "request": request,
             "employees": employees,
-            "active_page": "employees",
-            "test_message": "THIS IS THE NEW TEMPLATE"
+            "summary": summary,
+            "active_page": "employees"
         }
     )

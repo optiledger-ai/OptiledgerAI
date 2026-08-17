@@ -1,53 +1,802 @@
 {% extends "layout.html" %}
 
-{% block title %}Dashboard - OptiLedger AI{% endblock %}
+{% block title %}
+Dashboard - OptiLedger AI
+{% endblock %}
 
-{% block page_content %}
+{% block content %}
 
-<h2 class="mb-2">
-    Dashboard
-</h2>
+<div class="container-fluid">
 
-<p class="text-muted mb-4">
-    Welcome to OptiLedger AI
-</p>
 
-<div class="row g-4">
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
 
-    <div class="col-lg-3 col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-muted">Total Employees</h6>
-                <h2>254</h2>
-            </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                Dashboard
+            </h2>
+
+            <p class="text-muted mb-0">
+                Welcome back,
+                {{ current_user.full_name if current_user else "User" }}.
+            </p>
+
         </div>
+
+
+        <!-- Latest Payroll Period -->
+
+        <div>
+
+            {% if latest_payroll %}
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+
+                <i class="bi bi-calendar3 me-1"></i>
+
+                {{ latest_payroll.period_month }}/{{ latest_payroll.period_year }}
+
+            </span>
+
+            {% else %}
+
+            <span class="badge bg-light text-muted border px-3 py-2">
+
+                <i class="bi bi-calendar3 me-1"></i>
+
+                No Payroll
+
+            </span>
+
+            {% endif %}
+
+        </div>
+
     </div>
 
-    <div class="col-lg-3 col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-muted">Monthly Payroll</h6>
-                <h2>₦12.4M</h2>
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- TOTAL EMPLOYEES -->
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <h6 class="text-muted mb-2">
+                                Total Employees
+                            </h6>
+
+                            <h2 class="fw-bold mb-1">
+                                {{ total_employees }}
+                            </h2>
+
+                            <small class="text-muted">
+                                Employees in the system
+                            </small>
+
+                        </div>
+
+                        <i class="bi bi-people fs-2 text-primary"></i>
+
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
+
+
+        <!-- MONTHLY PAYROLL -->
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <h6 class="text-muted mb-2">
+                                Monthly Payroll
+                            </h6>
+
+                            <h2 class="fw-bold mb-1 text-nowrap">
+                                ₦{{ "{:,.2f}".format(monthly_payroll or 0) }}
+                            </h2>
+
+                            {% if latest_payroll %}
+
+                            <small class="text-muted">
+                                Latest payroll
+                            </small>
+
+                            {% else %}
+
+                            <small class="text-muted">
+                                No payroll run
+                            </small>
+
+                            {% endif %}
+
+                        </div>
+
+                        <i class="bi bi-cash-stack fs-2 text-success"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYE DUE -->
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <h6 class="text-muted mb-2">
+                                PAYE Due
+                            </h6>
+
+                            <h2 class="fw-bold mb-1 text-nowrap">
+                                ₦{{ "{:,.2f}".format(paye_due or 0) }}
+                            </h2>
+
+                            {% if latest_payroll %}
+
+                            <small class="text-muted">
+                                From latest payroll
+                            </small>
+
+                            {% else %}
+
+                            <small class="text-muted">
+                                No payroll run
+                            </small>
+
+                            {% endif %}
+
+                        </div>
+
+                        <i class="bi bi-receipt-cutoff fs-2 text-warning"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYROLL COMPLETION -->
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <h6 class="text-muted mb-2">
+                                Payroll Completion
+                            </h6>
+
+                            <h2 class="fw-bold mb-1">
+                                {{ payroll_completion or 0 }}%
+                            </h2>
+
+                            {% if payroll_status %}
+
+                            <small class="text-muted">
+                                Latest:
+                                {{ payroll_status|capitalize }}
+                            </small>
+
+                            {% else %}
+
+                            <small class="text-muted">
+                                No payroll run
+                            </small>
+
+                            {% endif %}
+
+                        </div>
+
+                        <i class="bi bi-check-circle fs-2 text-info"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="col-lg-3 col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-muted">PAYE Due</h6>
-                <h2>₦2.1M</h2>
+
+    <!-- =====================================================
+         AI PAYROLL INSIGHTS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-8">
+
+                    <div class="d-flex align-items-start">
+
+                        <div
+                            class="
+                                bg-primary-subtle
+                                rounded-circle
+                                p-3
+                                me-3
+                            "
+                        >
+
+                            <i
+                                class="
+                                    bi
+                                    bi-stars
+                                    text-primary
+                                    fs-2
+                                "
+                            ></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <h4 class="fw-bold mb-1">
+                                AI Payroll Insights
+                            </h4>
+
+                            <p class="text-muted mb-2">
+                                Analyse payroll anomalies, explain
+                                payroll movements, forecast employee
+                                costs and ask payroll questions using
+                                natural language.
+                            </p>
+
+
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <span class="badge bg-light text-dark border">
+                                    <i
+                                        class="
+                                            bi
+                                            bi-exclamation-triangle
+                                            me-1
+                                        "
+                                    ></i>
+                                    Anomaly Detection
+                                </span>
+
+                                <span class="badge bg-light text-dark border">
+                                    <i
+                                        class="
+                                            bi
+                                            bi-lightbulb
+                                            me-1
+                                        "
+                                    ></i>
+                                    Explainable AI
+                                </span>
+
+                                <span class="badge bg-light text-dark border">
+                                    <i
+                                        class="
+                                            bi
+                                            bi-graph-up-arrow
+                                            me-1
+                                        "
+                                    ></i>
+                                    Forecasting
+                                </span>
+
+                                <span class="badge bg-light text-dark border">
+                                    <i
+                                        class="
+                                            bi
+                                            bi-robot
+                                            me-1
+                                        "
+                                    ></i>
+                                    Payroll AI
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4 mt-3 mt-lg-0">
+
+                    <a
+                        href="/reports/ai-insights{% if latest_payroll %}?payroll_run_id={{ latest_payroll.id }}{% endif %}"
+                        class="btn btn-primary btn-lg w-100"
+                    >
+
+                        <i class="bi bi-stars me-1"></i>
+
+                        View AI Payroll Insights
+
+                    </a>
+
+                </div>
+
             </div>
+
         </div>
+
     </div>
 
-    <div class="col-lg-3 col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h6 class="text-muted">Compliance</h6>
-                <h2>98%</h2>
+
+    <!-- =====================================================
+         LOWER DASHBOARD SECTION
+    ====================================================== -->
+
+    <div class="row g-4">
+
+
+        <!-- =================================================
+             LATEST PAYROLL
+        ================================================== -->
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <h5 class="mb-0 fw-bold">
+
+                            <i class="bi bi-calendar-check me-2"></i>
+
+                            Latest Payroll Run
+
+                        </h5>
+
+
+                        <a
+                            href="/payroll"
+                            class="btn btn-sm btn-outline-primary"
+                        >
+
+                            View Payroll
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    {% if latest_payroll %}
+
+                    <div class="row g-3">
+
+
+                        <!-- PERIOD -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    Payroll Period
+                                </small>
+
+                                <strong class="fs-5">
+                                    {{ latest_payroll.period_month }}/{{ latest_payroll.period_year }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    Status
+                                </small>
+
+
+                                {% if latest_payroll.status == "draft" %}
+
+                                <span class="badge bg-secondary">
+                                    Draft
+                                </span>
+
+                                {% elif latest_payroll.status == "validated" %}
+
+                                <span class="badge bg-info text-dark">
+                                    Validated
+                                </span>
+
+                                {% elif latest_payroll.status == "approved" %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Approved
+                                </span>
+
+                                {% elif latest_payroll.status == "processed" %}
+
+                                <span class="badge bg-success">
+                                    Processed
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-dark">
+                                    {{ latest_payroll.status|capitalize }}
+                                </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- EMPLOYEES -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    Employees
+                                </small>
+
+                                <strong class="fs-5">
+                                    {{ latest_payroll.employee_count or 0 }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- GROSS -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    Gross Payroll
+                                </small>
+
+                                <strong>
+                                    ₦{{ "{:,.2f}".format(latest_payroll.total_gross or 0) }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PAYE -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    PAYE
+                                </small>
+
+                                <strong>
+                                    ₦{{ "{:,.2f}".format(latest_payroll.total_paye or 0) }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- NET -->
+
+                        <div class="col-md-4">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-muted d-block">
+                                    Net Payroll
+                                </small>
+
+                                <strong>
+                                    ₦{{ "{:,.2f}".format(latest_payroll.total_net or 0) }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mt-4 text-end">
+
+                        <a
+                            href="/payroll/view/{{ latest_payroll.id }}"
+                            class="btn btn-primary"
+                        >
+
+                            <i class="bi bi-eye me-1"></i>
+
+                            View Payroll
+
+                        </a>
+
+                    </div>
+
+
+                    {% else %}
+
+                    <div class="text-center py-5">
+
+                        <i class="bi bi-calendar-x fs-1 text-muted"></i>
+
+                        <h5 class="mt-3">
+                            No Payroll Run Found
+                        </h5>
+
+                        <p class="text-muted">
+                            Create a payroll run to see payroll
+                            information here.
+                        </p>
+
+                        <a
+                            href="/payroll/create"
+                            class="btn btn-primary"
+                        >
+
+                            <i class="bi bi-plus-circle me-1"></i>
+
+                            Create Payroll
+
+                        </a>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
             </div>
+
         </div>
+
+
+        <!-- =================================================
+             QUICK ACTIONS
+        ================================================== -->
+
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <h5 class="mb-0 fw-bold">
+
+                        <i class="bi bi-lightning-charge me-2"></i>
+
+                        Quick Actions
+
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="d-grid gap-3">
+
+
+                        <!-- CREATE PAYROLL -->
+
+                        <a
+                            href="/payroll/create"
+                            class="btn btn-primary"
+                        >
+
+                            <i class="bi bi-calendar-plus me-2"></i>
+
+                            Create Payroll Run
+
+                        </a>
+
+
+                        <!-- EMPLOYEES -->
+
+                        <a
+                            href="/employees-page"
+                            class="btn btn-outline-primary"
+                        >
+
+                            <i class="bi bi-people me-2"></i>
+
+                            Manage Employees
+
+                        </a>
+
+
+                        <!-- COMPENSATION -->
+
+                        <a
+                            href="/compensation-page"
+                            class="btn btn-outline-secondary"
+                        >
+
+                            <i class="bi bi-wallet2 me-2"></i>
+
+                            Manage Compensation
+
+                        </a>
+
+
+                        <!-- PAYROLL -->
+
+                        <a
+                            href="/payroll"
+                            class="btn btn-outline-success"
+                        >
+
+                            <i class="bi bi-cash-stack me-2"></i>
+
+                            View Payroll Runs
+
+                        </a>
+
+
+                        <!-- FILING -->
+
+                        <a
+                            href="/reports/filing-exports{% if latest_payroll %}?payroll_run_id={{ latest_payroll.id }}{% endif %}"
+                            class="btn btn-outline-info"
+                        >
+
+                            <i
+                                class="
+                                    bi
+                                    bi-file-earmark-arrow-down
+                                    me-2
+                                "
+                            ></i>
+
+                            Filing & Export Formats
+
+                        </a>
+
+
+                        <!-- AI PAYROLL INSIGHTS -->
+
+                        <a
+                            href="/reports/ai-insights{% if latest_payroll %}?payroll_run_id={{ latest_payroll.id }}{% endif %}"
+                            class="btn btn-outline-primary"
+                        >
+
+                            <i class="bi bi-stars me-2"></i>
+
+                            AI Payroll Insights
+
+                        </a>
+
+
+                    </div>
+
+
+                    <!-- PAYROLL WORKFLOW -->
+
+                    <div class="alert alert-light border mt-4 mb-0">
+
+                        <small>
+
+                            <strong>
+                                Payroll workflow
+                            </strong>
+
+                            <br>
+
+                            <span class="text-secondary">
+                                Draft
+                            </span>
+
+                            <i class="bi bi-arrow-right mx-1"></i>
+
+                            <span class="text-info">
+                                Validate
+                            </span>
+
+                            <i class="bi bi-arrow-right mx-1"></i>
+
+                            <span class="text-warning">
+                                Approve
+                            </span>
+
+                            <i class="bi bi-arrow-right mx-1"></i>
+
+                            <span class="text-success">
+                                Process
+                            </span>
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <div class="text-center text-muted small py-4">
+
+        OptiLedger AI
+        &middot;
+        Payroll and Accounting Management System
+
     </div>
 
 </div>

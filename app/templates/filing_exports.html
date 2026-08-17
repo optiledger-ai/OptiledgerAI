@@ -1,0 +1,1234 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Filing & Export Formats - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+```
+<!-- =====================================================
+     PAGE HEADER
+====================================================== -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-file-earmark-arrow-down text-primary me-2"></i>
+            Filing & Export Formats
+        </h2>
+
+        <p class="text-muted mb-0">
+            Prepare statutory payroll schedules and export
+            payroll information in appropriate formats.
+        </p>
+    </div>
+
+    {% if selected_payroll %}
+
+    <span class="badge bg-light text-dark border px-3 py-2">
+        <i class="bi bi-calendar3 me-1"></i>
+
+        Selected Payroll:
+        {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+    </span>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =====================================================
+     PAYROLL SELECTION
+====================================================== -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body">
+
+        <form
+            method="get"
+            action="/reports/filing-exports"
+            class="row g-3 align-items-end"
+        >
+
+            <div class="col-lg-8">
+
+                <label
+                    for="payroll_run_id"
+                    class="form-label fw-semibold"
+                >
+                    Payroll Run
+                </label>
+
+                <select
+                    id="payroll_run_id"
+                    name="payroll_run_id"
+                    class="form-select"
+                >
+
+                    {% for run in payroll_runs %}
+
+                    <option
+                        value="{{ run.id }}"
+                        {% if selected_payroll and run.id == selected_payroll.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ run.period_month }}/{{ run.period_year }}
+                        -
+                        {{ (run.status or "draft")|title }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="col-lg-4">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary w-100"
+                >
+                    <i class="bi bi-funnel me-1"></i>
+                    Apply Payroll Period
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+{% if selected_payroll %}
+
+
+<!-- =====================================================
+     SELECTED PAYROLL SUMMARY
+====================================================== -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Payroll Period -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <p class="text-muted mb-1">
+                    Payroll Period
+                </p>
+
+                <h3 class="fw-bold mb-0">
+                    {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+                </h3>
+
+                <small class="text-muted">
+                    Selected payroll run
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Employees -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <p class="text-muted mb-1">
+                    Employees
+                </p>
+
+                <h3 class="fw-bold mb-0">
+                    {{ selected_payroll.employee_count or 0 }}
+                </h3>
+
+                <small class="text-muted">
+                    Employees processed
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Gross -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <p class="text-muted mb-1">
+                    Gross Payroll
+                </p>
+
+                <h3 class="fw-bold mb-0">
+                    ₦{{ "{:,.2f}".format(
+                        selected_payroll.total_gross or 0
+                    ) }}
+                </h3>
+
+                <small class="text-muted">
+                    Total gross earnings
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYE -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-body">
+
+                <p class="text-muted mb-1">
+                    PAYE
+                </p>
+
+                <h3 class="fw-bold mb-0 text-danger">
+                    ₦{{ "{:,.2f}".format(
+                        selected_payroll.total_paye or 0
+                    ) }}
+                </h3>
+
+                <small class="text-muted">
+                    Total PAYE liability
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     STATUTORY FILING SCHEDULES
+====================================================== -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white">
+
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-building-check me-2"></i>
+            Statutory Filing Schedules
+        </h5>
+
+        <small class="text-muted">
+            Review statutory schedules and access filing
+            or export options for the selected payroll.
+        </small>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row g-4">
+
+
+            <!-- =================================================
+                 PAYE
+            ================================================== -->
+
+            <div class="col-xl-3 col-md-6">
+
+                <div class="card border h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="bg-danger-subtle rounded-circle p-3 me-3"
+                            >
+                                <i
+                                    class="bi bi-receipt text-danger fs-4"
+                                ></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    PAYE
+                                </h6>
+
+                                <small class="text-muted">
+                                    Income Tax
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+                            Employee PAYE tax schedule for
+                            the selected payroll.
+                        </p>
+
+
+                        <div class="d-grid gap-2">
+
+                            <a
+                                href="/reports/paye?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-outline-danger"
+                            >
+                                <i class="bi bi-eye me-1"></i>
+                                View Schedule
+                            </a>
+
+                            <a
+                                href="/reports/paye?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-light border"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                                Export / Filing
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PENSION
+            ================================================== -->
+
+            <div class="col-xl-3 col-md-6">
+
+                <div class="card border h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="bg-primary-subtle rounded-circle p-3 me-3"
+                            >
+                                <i
+                                    class="bi bi-piggy-bank text-primary fs-4"
+                                ></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    Pension
+                                </h6>
+
+                                <small class="text-muted">
+                                    Pension Contribution
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+                            Employee and employer pension
+                            contribution schedule.
+                        </p>
+
+
+                        <div class="d-grid gap-2">
+
+                            <a
+                                href="/reports/pension?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-outline-primary"
+                            >
+                                <i class="bi bi-eye me-1"></i>
+                                View Schedule
+                            </a>
+
+                            <a
+                                href="/reports/pension?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-light border"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                                Export / Filing
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 NHF
+            ================================================== -->
+
+            <div class="col-xl-3 col-md-6">
+
+                <div class="card border h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="bg-warning-subtle rounded-circle p-3 me-3"
+                            >
+                                <i
+                                    class="bi bi-house-door text-warning fs-4"
+                                ></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    NHF
+                                </h6>
+
+                                <small class="text-muted">
+                                    Housing Fund
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+                            National Housing Fund contribution
+                            schedule.
+                        </p>
+
+
+                        <div class="d-grid gap-2">
+
+                            <a
+                                href="/reports/nhf?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-outline-warning"
+                            >
+                                <i class="bi bi-eye me-1"></i>
+                                View Schedule
+                            </a>
+
+                            <a
+                                href="/reports/nhf/export?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-light border"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                                Export CSV
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 NHIS
+            ================================================== -->
+
+            <div class="col-xl-3 col-md-6">
+
+                <div class="card border h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="bg-success-subtle rounded-circle p-3 me-3"
+                            >
+                                <i
+                                    class="bi bi-heart-pulse text-success fs-4"
+                                ></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    NHIS
+                                </h6>
+
+                                <small class="text-muted">
+                                    Health Insurance
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+                            National Health Insurance contribution
+                            schedule.
+                        </p>
+
+
+                        <div class="d-grid gap-2">
+
+                            <a
+                                href="/reports/nhis?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-outline-success"
+                            >
+                                <i class="bi bi-eye me-1"></i>
+                                View Schedule
+                            </a>
+
+                            <a
+                                href="/reports/nhis?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-light border"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                                Export / Filing
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 TAX / EMPLOYEE RECONCILIATION
+            ================================================== -->
+
+            <div class="col-xl-3 col-md-6">
+
+                <div class="card border h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="bg-info-subtle rounded-circle p-3 me-3"
+                            >
+                                <i
+                                    class="bi bi-check2-square text-info fs-4"
+                                ></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    Reconciliation
+                                </h6>
+
+                                <small class="text-muted">
+                                    Tax / Employee
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+                            Reconcile employee deductions,
+                            PAYE and statutory liabilities.
+                        </p>
+
+
+                        <div class="d-grid gap-2">
+
+                            <a
+                                href="/reports/reconciliation?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-outline-info"
+                            >
+                                <i class="bi bi-check2-square me-1"></i>
+                                Open Reconciliation
+                            </a>
+
+                            <a
+                                href="/reports/reconciliation?payroll_run_id={{ selected_payroll.id }}"
+                                class="btn btn-light border"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                                Review Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     RECONCILIATION SUMMARY
+====================================================== -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white">
+
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-clipboard-check text-info me-2"></i>
+            Reconciliation Summary
+        </h5>
+
+        <small class="text-muted">
+            Key statutory amounts requiring review before filing.
+        </small>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+
+            <!-- PAYE -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        PAYE
+                    </small>
+
+                    <strong class="fs-5 text-danger">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_paye or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Pension -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        Employee Pension
+                    </small>
+
+                    <strong class="fs-5 text-primary">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_employee_pension or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- NHF -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        NHF
+                    </small>
+
+                    <strong class="fs-5 text-warning">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_nhf or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- NHIS -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        NHIS
+                    </small>
+
+                    <strong class="fs-5 text-success">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_nhis or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Total Deductions -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        Total Deductions
+                    </small>
+
+                    <strong class="fs-5 text-dark">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_deductions or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Net Payroll -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        Net Payroll
+                    </small>
+
+                    <strong class="fs-5 text-success">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_net or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Employer Pension -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        Employer Pension
+                    </small>
+
+                    <strong class="fs-5 text-primary">
+                        ₦{{ "{:,.2f}".format(
+                            selected_payroll.total_employer_pension or 0
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Payroll Status -->
+
+            <div class="col-md-3 col-sm-6">
+
+                <div class="border rounded p-3 h-100">
+
+                    <small class="text-muted d-block">
+                        Payroll Status
+                    </small>
+
+                    {% if selected_payroll.status == "draft" %}
+
+                        <span class="badge bg-secondary">
+                            Draft
+                        </span>
+
+                    {% elif selected_payroll.status == "validated" %}
+
+                        <span class="badge bg-info text-dark">
+                            Validated
+                        </span>
+
+                    {% elif selected_payroll.status == "approved" %}
+
+                        <span class="badge bg-warning text-dark">
+                            Approved
+                        </span>
+
+                    {% elif selected_payroll.status == "processed" %}
+
+                        <span class="badge bg-success">
+                            Processed
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-dark">
+                            {{ selected_payroll.status|capitalize }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-4 text-end">
+
+            <a
+                href="/reports/reconciliation?payroll_run_id={{ selected_payroll.id }}"
+                class="btn btn-outline-info"
+            >
+                <i class="bi bi-check2-square me-1"></i>
+                Open Detailed Reconciliation
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     GENERAL PAYROLL EXPORTS
+====================================================== -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white">
+
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-download me-2"></i>
+            General Payroll Exports
+        </h5>
+
+        <small class="text-muted">
+            Export payroll information for accounting,
+            audit, analysis and record keeping.
+        </small>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row g-4">
+
+
+            <!-- =================================================
+                 CSV
+            ================================================== -->
+
+            <div class="col-lg-4">
+
+                <div class="border rounded p-4 h-100">
+
+                    <div class="d-flex align-items-center mb-3">
+
+                        <i
+                            class="bi bi-filetype-csv fs-2 text-success me-3"
+                        ></i>
+
+                        <div>
+
+                            <h6 class="fw-bold mb-0">
+                                CSV
+                            </h6>
+
+                            <small class="text-muted">
+                                Comma-separated values
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="text-muted small">
+                        Suitable for spreadsheets, data processing,
+                        accounting imports and system integration.
+                    </p>
+
+
+                    <a
+                        href="/reports/filing-exports/csv?payroll_run_id={{ selected_payroll.id }}"
+                        class="btn btn-outline-success w-100"
+                    >
+                        <i class="bi bi-download me-1"></i>
+                        Export CSV
+                    </a>
+
+
+                    <small class="d-block text-muted mt-2">
+                        Downloads the selected payroll employee
+                        register as a CSV file.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 EXCEL
+            ================================================== -->
+
+            <div class="col-lg-4">
+
+                <div class="border rounded p-4 h-100">
+
+                    <div class="d-flex align-items-center mb-3">
+
+                        <i
+                            class="bi bi-file-earmark-excel fs-2 text-success me-3"
+                        ></i>
+
+                        <div>
+
+                            <h6 class="fw-bold mb-0">
+                                Excel
+                            </h6>
+
+                            <small class="text-muted">
+                                Microsoft Excel
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="text-muted small">
+                        Suitable for review, editing, analysis
+                        and preparation of submission schedules.
+                    </p>
+
+
+                    <a
+                        href="/reports/filing-exports/excel?payroll_run_id={{ selected_payroll.id }}"
+                        class="btn btn-outline-success w-100"
+                    >
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+                        Export Excel
+                    </a>
+
+
+                    <small class="d-block text-muted mt-2">
+                        Download the payroll data in Excel format for
+                        review, analysis and record keeping.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PDF
+            ================================================== -->
+
+            <div class="col-lg-4">
+
+                <div class="border rounded p-4 h-100">
+
+                    <div class="d-flex align-items-center mb-3">
+
+                        <i
+                            class="bi bi-file-earmark-pdf fs-2 text-danger me-3"
+                        ></i>
+
+                        <div>
+
+                            <h6 class="fw-bold mb-0">
+                                PDF
+                            </h6>
+
+                            <small class="text-muted">
+                                Portable Document Format
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="text-muted small">
+                        Suitable for official records,
+                        printing, review and filing documentation.
+                    </p>
+
+
+                    <a
+                        href="/reports/filing-exports/pdf?payroll_run_id={{ selected_payroll.id }}"
+                        class="btn btn-outline-danger w-100"
+                    >
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Export PDF
+                    </a>
+
+
+                    <small class="d-block text-muted mt-2">
+                        Download the payroll report in PDF format for
+                        official records, printing and review.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     FILING WORKFLOW
+====================================================== -->
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white">
+
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-diagram-3 me-2"></i>
+            Filing Workflow
+        </h5>
+
+        <small class="text-muted">
+            Recommended sequence for preparing payroll statutory returns.
+        </small>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row g-3 text-center">
+
+
+            <div class="col-md-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="fs-3 text-primary mb-2">
+                        <i class="bi bi-1-circle"></i>
+                    </div>
+
+                    <h6 class="fw-bold">
+                        Review Payroll
+                    </h6>
+
+                    <small class="text-muted">
+                        Confirm employee and payroll information.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="fs-3 text-info mb-2">
+                        <i class="bi bi-2-circle"></i>
+                    </div>
+
+                    <h6 class="fw-bold">
+                        Reconcile
+                    </h6>
+
+                    <small class="text-muted">
+                        Check PAYE and statutory deductions.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="fs-3 text-warning mb-2">
+                        <i class="bi bi-3-circle"></i>
+                    </div>
+
+                    <h6 class="fw-bold">
+                        Prepare Schedules
+                    </h6>
+
+                    <small class="text-muted">
+                        Review PAYE, pension, NHF and NHIS schedules.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <div class="border rounded p-3 h-100">
+
+                    <div class="fs-3 text-success mb-2">
+                        <i class="bi bi-4-circle"></i>
+                    </div>
+
+                    <h6 class="fw-bold">
+                        Export & File
+                    </h6>
+
+                    <small class="text-muted">
+                        Export the required filing format.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     NAVIGATION
+====================================================== -->
+
+<div class="d-flex gap-2 flex-wrap mb-5">
+
+    <a
+        href="/reports/deductions"
+        class="btn btn-outline-secondary"
+    >
+        <i class="bi bi-arrow-left me-1"></i>
+        Statutory Deductions
+    </a>
+
+
+    <a
+        href="/reports"
+        class="btn btn-outline-dark"
+    >
+        <i class="bi bi-folder2-open me-1"></i>
+        Reports
+    </a>
+
+
+    <a
+        href="/payroll/view/{{ selected_payroll.id }}/register"
+        class="btn btn-outline-primary"
+    >
+        <i class="bi bi-table me-1"></i>
+        Payroll Register
+    </a>
+
+</div>
+
+
+{% else %}
+
+
+<!-- =====================================================
+     NO PAYROLL
+====================================================== -->
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body text-center p-5">
+
+        <i class="bi bi-file-earmark-x fs-1 text-muted"></i>
+
+        <h5 class="fw-bold mt-3">
+            No Payroll Available
+        </h5>
+
+        <p class="text-muted mb-4">
+            Create and process a payroll run before
+            accessing filing and export formats.
+        </p>
+
+
+        <a
+            href="/payroll"
+            class="btn btn-primary"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Go to Payroll
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+```
+
+</div>
+
+{% endblock %}

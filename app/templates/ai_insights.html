@@ -1,0 +1,1133 @@
+{% extends "layout.html" %}
+
+{% block title %}
+AI Payroll Insights - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-stars text-primary me-2"></i>
+                AI Payroll Insights
+            </h2>
+
+            <p class="text-muted mb-0">
+                A consolidated view of payroll anomalies, variance,
+                forecasting, explainability and AI-assisted payroll analysis.
+            </p>
+
+        </div>
+
+        {% if selected_payroll %}
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            Selected Payroll:
+            {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if selected_payroll %}
+
+
+    <!-- =====================================================
+         PAYROLL SELECTION
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/ai-insights"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-9">
+
+                    <label
+                        for="payroll_run_id"
+                        class="form-label fw-semibold"
+                    >
+                        Payroll Run
+                    </label>
+
+                    <select
+                        id="payroll_run_id"
+                        name="payroll_run_id"
+                        class="form-select"
+                    >
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                            {% if selected_payroll and run.id == selected_payroll.id %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ run.period_month }}/{{ run.period_year }}
+                            -
+                            {{ (run.status or "draft")|title }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-3">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-arrow-repeat me-1"></i>
+
+                        Refresh Insights
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         OVERALL AI STATUS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex align-items-center">
+
+                {% if ai_status.class == "danger" %}
+
+                <div
+                    class="bg-danger-subtle rounded-circle p-3 me-3"
+                >
+
+                    <i
+                        class="{{ ai_status.icon }} text-danger fs-3"
+                    ></i>
+
+                </div>
+
+                {% elif ai_status.class == "warning" %}
+
+                <div
+                    class="bg-warning-subtle rounded-circle p-3 me-3"
+                >
+
+                    <i
+                        class="{{ ai_status.icon }} text-warning fs-3"
+                    ></i>
+
+                </div>
+
+                {% elif ai_status.class == "info" %}
+
+                <div
+                    class="bg-info-subtle rounded-circle p-3 me-3"
+                >
+
+                    <i
+                        class="{{ ai_status.icon }} text-info fs-3"
+                    ></i>
+
+                </div>
+
+                {% else %}
+
+                <div
+                    class="bg-success-subtle rounded-circle p-3 me-3"
+                >
+
+                    <i
+                        class="{{ ai_status.icon }} text-success fs-3"
+                    ></i>
+
+                </div>
+
+                {% endif %}
+
+
+                <div>
+
+                    <small class="text-muted d-block">
+                        Overall AI Review Status
+                    </small>
+
+                    <h5 class="fw-bold mb-1">
+                        {{ ai_status.label }}
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        {{ ai_status.message }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AI PAYROLL TOOLS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-cpu me-2 text-primary"></i>
+                AI Payroll Tools
+            </h5>
+
+            <small class="text-muted">
+                Access the specialised AI capabilities available
+                in OptiLedger AI.
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+
+                <!-- =================================================
+                     EXPLAINABLE AI
+                ================================================== -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="
+                                    bg-warning-subtle
+                                    rounded-circle
+                                    p-3
+                                    me-3
+                                "
+                            >
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-lightbulb
+                                        text-warning
+                                        fs-4
+                                    "
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-0">
+                                    Explainable AI & Review
+                                </h6>
+
+                                <small class="text-muted">
+                                    Why was it flagged?
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+
+                            Understand the evidence behind payroll
+                            anomalies and the recommended review action.
+
+                        </p>
+
+
+                        <a
+                            href="/reports/payroll/anomalies?payroll_run_id={{ selected_payroll.id }}"
+                            class="btn btn-outline-warning w-100"
+                        >
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            Review Explanations
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PAYROLL ANOMALIES
+                ================================================== -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="
+                                    bg-danger-subtle
+                                    rounded-circle
+                                    p-3
+                                    me-3
+                                "
+                            >
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-exclamation-triangle
+                                        text-danger
+                                        fs-4
+                                    "
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-0">
+                                    Payroll Anomalies
+                                </h6>
+
+                                <small class="text-muted">
+                                    Detect unusual activity
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+
+                            Identify unusual salary, PAYE, deduction,
+                            net-pay and employee movements.
+
+                        </p>
+
+
+                        <a
+                            href="/reports/payroll/anomalies?payroll_run_id={{ selected_payroll.id }}"
+                            class="btn btn-outline-danger w-100"
+                        >
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            View Anomalies
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PAYROLL VARIANCE
+                ================================================== -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="
+                                    bg-primary-subtle
+                                    rounded-circle
+                                    p-3
+                                    me-3
+                                "
+                            >
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-bar-chart-steps
+                                        text-primary
+                                        fs-4
+                                    "
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-0">
+                                    Payroll Variance
+                                </h6>
+
+                                <small class="text-muted">
+                                    Explain payroll changes
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+
+                            Understand the key drivers behind increases
+                            or decreases in payroll.
+
+                        </p>
+
+
+                        <a
+                            href="/reports/payroll/variance?payroll_run_id={{ selected_payroll.id }}"
+                            class="btn btn-outline-primary w-100"
+                        >
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            Explain Variance
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     COST FORECAST
+                ================================================== -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="
+                                    bg-success-subtle
+                                    rounded-circle
+                                    p-3
+                                    me-3
+                                "
+                            >
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-graph-up-arrow
+                                        text-success
+                                        fs-4
+                                    "
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-0">
+                                    Cost Forecast
+                                </h6>
+
+                                <small class="text-muted">
+                                    Plan future payroll costs
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+
+                            Forecast upcoming gross payroll, PAYE,
+                            pension and net payroll.
+
+                        </p>
+
+
+                        <a
+                            href="/reports/payroll/forecast"
+                            class="btn btn-outline-success w-100"
+                        >
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            View Forecast
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PAYROLL AI ASSISTANT
+                ================================================== -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div
+                                class="
+                                    bg-info-subtle
+                                    rounded-circle
+                                    p-3
+                                    me-3
+                                "
+                            >
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-robot
+                                        text-info
+                                        fs-4
+                                    "
+                                ></i>
+
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-0">
+                                    Payroll AI Assistant
+                                </h6>
+
+                                <small class="text-muted">
+                                    Ask natural-language questions
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="text-muted small">
+
+                            Ask questions about payroll, PAYE,
+                            employees, variance and forecasts.
+
+                        </p>
+
+
+                        <a
+                            href="/reports/payroll/questions"
+                            class="btn btn-outline-info w-100"
+                        >
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            Ask Payroll AI
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MANAGEMENT SNAPSHOT
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>
+                Management Snapshot
+            </h5>
+
+            <small class="text-muted">
+                Key AI-generated findings from the selected payroll
+                and available payroll history.
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+
+                <!-- ANOMALIES -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Payroll Anomalies
+                        </small>
+
+                        <h3 class="fw-bold mb-1">
+                            {{ anomaly_result.total_anomalies or 0 }}
+                        </h3>
+
+                        {% if anomaly_result.high_count > 0 %}
+
+                        <span class="badge bg-danger-subtle text-danger">
+                            {{ anomaly_result.high_count }}
+                            high priority
+                        </span>
+
+                        {% elif anomaly_result.medium_count > 0 %}
+
+                        <span class="badge bg-warning-subtle text-warning">
+                            {{ anomaly_result.medium_count }}
+                            medium priority
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-success-subtle text-success">
+                            No high-priority anomaly
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- PAYROLL VARIANCE -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Gross Payroll Movement
+                        </small>
+
+                        {% if variance_result.available %}
+
+                        {% if variance_result.payroll.gross_percentage > 0 %}
+
+                        <h3 class="fw-bold text-success mb-1">
+                            +{{ "{:,.2f}".format(
+                                variance_result.payroll.gross_percentage
+                            ) }}%
+                        </h3>
+
+                        {% elif variance_result.payroll.gross_percentage < 0 %}
+
+                        <h3 class="fw-bold text-danger mb-1">
+                            {{ "{:,.2f}".format(
+                                variance_result.payroll.gross_percentage
+                            ) }}%
+                        </h3>
+
+                        {% else %}
+
+                        <h3 class="fw-bold text-muted mb-1">
+                            0.00%
+                        </h3>
+
+                        {% endif %}
+
+                        {% if top_driver %}
+
+                        <small class="text-muted">
+                            Main driver:
+                            <strong>
+                                {{ top_driver.name }}
+                            </strong>
+                        </small>
+
+                        {% else %}
+
+                        <small class="text-muted">
+                            No major driver identified
+                        </small>
+
+                        {% endif %}
+
+                        {% else %}
+
+                        <h3 class="fw-bold text-muted mb-1">
+                            -
+                        </h3>
+
+                        <small class="text-muted">
+                            Requires a previous payroll period
+                        </small>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORECAST -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Forecast Gross Payroll
+                        </small>
+
+                        {% if forecast_result.available %}
+
+                        <h4 class="fw-bold mb-1">
+                            {{ "{:,.2f}".format(
+                                forecast_result.forecast.gross
+                            ) }}
+                        </h4>
+
+                        <small class="text-muted d-block">
+                            Forecast period:
+                            {{ forecast_result.next_period.period_label }}
+                        </small>
+
+                        <span
+                            class="
+                                badge
+                                mt-2
+                                {% if forecast_confidence.level == 'high' %}
+                                    bg-success-subtle text-success
+                                {% elif forecast_confidence.level == 'medium' %}
+                                    bg-warning-subtle text-warning
+                                {% else %}
+                                    bg-info-subtle text-info
+                                {% endif %}
+                            "
+                        >
+                            {{ forecast_confidence.label }} readiness
+                        </span>
+
+                        {% else %}
+
+                        <h3 class="fw-bold text-muted mb-1">
+                            -
+                        </h3>
+
+                        <small class="text-muted">
+                            Forecast unavailable
+                        </small>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- AI STATUS -->
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Overall AI Status
+                        </small>
+
+                        {% if ai_status.class == "danger" %}
+
+                        <h5 class="fw-bold text-danger mb-2">
+                            {{ ai_status.label }}
+                        </h5>
+
+                        {% elif ai_status.class == "warning" %}
+
+                        <h5 class="fw-bold text-warning mb-2">
+                            {{ ai_status.label }}
+                        </h5>
+
+                        {% elif ai_status.class == "info" %}
+
+                        <h5 class="fw-bold text-info mb-2">
+                            {{ ai_status.label }}
+                        </h5>
+
+                        {% else %}
+
+                        <h5 class="fw-bold text-success mb-2">
+                            {{ ai_status.label }}
+                        </h5>
+
+                        {% endif %}
+
+                        <small class="text-muted">
+                            {{ ai_status.message }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MANAGEMENT INSIGHT
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-lightbulb text-warning me-2"></i>
+
+                Management Insight
+
+            </h5>
+
+            <small class="text-muted">
+                Consolidated interpretation from the AI services.
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% if variance_result.available and variance_result.explanation %}
+
+            <div class="alert alert-light border mb-3">
+
+                <strong class="d-block mb-1">
+                    Payroll movement
+                </strong>
+
+                <p class="mb-0 text-muted small">
+                    {{ variance_result.explanation }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if forecast_result.available and forecast_explanation %}
+
+            <div class="alert alert-light border mb-0">
+
+                <strong class="d-block mb-1">
+                    Forward-looking view
+                </strong>
+
+                <p class="mb-0 text-muted small">
+                    {{ forecast_explanation }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if not variance_result.available and not forecast_result.available %}
+
+            <div class="alert alert-light border mb-0">
+
+                <p class="mb-0 text-muted small">
+                    Additional payroll history is required before
+                    management-level AI insights can be generated.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AI ASSISTANT
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-8">
+
+                    <div class="d-flex align-items-start">
+
+                        <div
+                            class="
+                                bg-primary-subtle
+                                rounded-circle
+                                p-3
+                                me-3
+                            "
+                        >
+
+                            <i
+                                class="
+                                    bi
+                                    bi-robot
+                                    text-primary
+                                    fs-3
+                                "
+                            ></i>
+
+                        </div>
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+                                Ask the Payroll AI Assistant
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                Ask questions about payroll totals,
+                                PAYE, salary movements, variance,
+                                forecasts and employees.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4 mt-3 mt-lg-0">
+
+                    <a
+                        href="/reports/payroll/questions"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-chat-left-text me-1"></i>
+
+                        Open Payroll AI Assistant
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AI GOVERNANCE NOTE
+    ====================================================== -->
+
+    <div class="alert alert-light border mb-4">
+
+        <div class="d-flex align-items-start">
+
+            <i
+                class="
+                    bi
+                    bi-shield-check
+                    text-success
+                    fs-4
+                    me-3
+                "
+            ></i>
+
+            <div>
+
+                <strong>
+                    AI governance and human review
+                </strong>
+
+                <p class="mb-0 mt-1 small text-muted">
+
+                    OptiLedger AI uses its AI layer to identify unusual
+                    patterns, explain payroll movements, support
+                    forecasting and answer data-grounded payroll questions.
+                    AI findings do not automatically change payroll figures
+                    or make statutory decisions. Payroll officers and
+                    authorised reviewers remain responsible for final
+                    decisions.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/payroll/anomalies?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-warning"
+        >
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            Anomalies
+
+        </a>
+
+
+        <a
+            href="/reports/payroll/variance?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-primary"
+        >
+
+            <i class="bi bi-bar-chart-steps me-1"></i>
+
+            Variance
+
+        </a>
+
+
+        <a
+            href="/reports/payroll/forecast"
+            class="btn btn-outline-success"
+        >
+
+            <i class="bi bi-graph-up-arrow me-1"></i>
+
+            Forecast
+
+        </a>
+
+
+        <a
+            href="/reports/payroll/questions"
+            class="btn btn-outline-info"
+        >
+
+            <i class="bi bi-robot me-1"></i>
+
+            AI Assistant
+
+        </a>
+
+
+        <a
+            href="/reports"
+            class="btn btn-outline-dark"
+        >
+
+            <i class="bi bi-folder2-open me-1"></i>
+
+            Reports
+
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================================
+         NO PAYROLL
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-stars fs-1 text-muted"></i>
+
+            <h5 class="fw-bold mt-3">
+                AI Insights Unavailable
+            </h5>
+
+            <p class="text-muted mb-4">
+                Create and process a payroll run before using
+                the AI Payroll Insights Hub.
+            </p>
+
+            <a
+                href="/payroll"
+                class="btn btn-primary"
+            >
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Go to Payroll
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

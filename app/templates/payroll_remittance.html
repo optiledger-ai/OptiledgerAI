@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}PAYE Remittance{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ACTIONS -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <a href="/payroll/view/{{ payroll_run.id }}"
+           class="btn btn-outline-secondary">
+            ← Back to Payroll
+        </a>
+
+    </div>
+
+
+    <!-- PAGE HEADER -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <h3 class="mb-1">
+                        PAYE Remittance
+                    </h3>
+
+                    <div>
+                        Payroll Tax Liability Schedule
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 text-md-end">
+
+                    <strong>
+                        {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- PAYROLL SUMMARY -->
+
+            <h5 class="border-bottom pb-2 mb-3">
+                Payroll Summary
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card border-primary h-100">
+
+                        <div class="card-body">
+
+                            <small class="text-muted">
+                                Payroll Period
+                            </small>
+
+                            <h5 class="mb-0">
+                                {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card border-secondary h-100">
+
+                        <div class="card-body">
+
+                            <small class="text-muted">
+                                Employees
+                            </small>
+
+                            <h5 class="mb-0">
+                                {{ payroll_run.employee_count }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card border-success h-100">
+
+                        <div class="card-body">
+
+                            <small class="text-muted">
+                                Total Gross Salary
+                            </small>
+
+                            <h5 class="mb-0">
+                                ₦{{ "{:,.2f}".format(payroll_run.total_gross or 0) }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TAXABLE INCOME -->
+
+            <div class="row mt-2">
+
+                <div class="col-md-6">
+
+                    <div class="card border-info">
+
+                        <div class="card-body">
+
+                            <small class="text-muted">
+                                Total Taxable Income
+                            </small>
+
+                            <h4 class="mb-0">
+
+                                ₦{{ "{:,.2f}".format(total_taxable_income or 0) }}
+
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <div class="card border-danger">
+
+                        <div class="card-body">
+
+                            <small class="text-muted">
+                                PAYE Liability
+                            </small>
+
+                            <h4 class="text-danger mb-0">
+
+                                ₦{{ "{:,.2f}".format(payroll_run.total_paye or 0) }}
+
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- REMITTANCE SUMMARY -->
+
+            <div class="mt-5">
+
+                <h5 class="border-bottom pb-2">
+                    PAYE Remittance Summary
+                </h5>
+
+                <table class="table table-sm table-bordered">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th width="50%">
+                                Payroll Period
+                            </th>
+
+                            <td>
+                                {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <th>
+                                Number of Employees
+                            </th>
+
+                            <td>
+                                {{ payroll_run.employee_count }}
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <th>
+                                Total Taxable Income
+                            </th>
+
+                            <td>
+                                ₦{{ "{:,.2f}".format(total_taxable_income or 0) }}
+                            </td>
+
+                        </tr>
+
+
+                        <tr class="table-warning fw-bold">
+
+                            <th>
+                                PAYE Amount Due
+                            </th>
+
+                            <td>
+                                ₦{{ "{:,.2f}".format(payroll_run.total_paye or 0) }}
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- EMPLOYEE PAYE SCHEDULE -->
+
+            <div class="mt-5">
+
+                <h5 class="border-bottom pb-2">
+                    Employee PAYE Schedule
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-sm table-striped table-bordered">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>S/N</th>
+
+                                <th>Staff No.</th>
+
+                                <th>Employee</th>
+
+                                <th class="text-end">
+                                    Taxable Income (₦)
+                                </th>
+
+                                <th class="text-end">
+                                    PAYE (₦)
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for item in payroll_items %}
+
+                            <tr>
+
+                                <td>
+                                    {{ loop.index }}
+                                </td>
+
+                                <td>
+                                    {{ item.employee.staff_no if item.employee else "" }}
+                                </td>
+
+                                <td>
+
+                                    {% if item.employee %}
+
+                                        {{ item.employee.first_name }}
+                                        {{ item.employee.last_name }}
+
+                                    {% else %}
+
+                                        Unknown Employee
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    {{ "{:,.2f}".format(item.taxable_income or 0) }}
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    {{ "{:,.2f}".format(item.paye or 0) }}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+
+                        <tfoot>
+
+                            <tr class="table-primary fw-bold">
+
+                                <td colspan="3">
+                                    TOTAL
+                                </td>
+
+                                <td class="text-end">
+
+                                    {{ "{:,.2f}".format(total_taxable_income or 0) }}
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    {{ "{:,.2f}".format(payroll_run.total_paye or 0) }}
+
+                                </td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <div class="text-center text-muted mt-5">
+
+                <small>
+                    PAYE schedule generated from OptiLedger AI payroll records.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

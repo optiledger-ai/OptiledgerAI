@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Login - OptiLedger AI{% endblock %}
@@ -10,11 +11,11 @@
 
         <div class="col-md-5">
 
-            <div class="card shadow-lg">
+            <div class="card shadow-lg border-0">
 
                 <div class="card-body p-5">
 
-                    <h2 class="text-center mb-4">
+                    <h2 class="text-center mb-2">
                         OptiLedger AI
                     </h2>
 
@@ -22,47 +23,106 @@
                         Sign in to continue
                     </p>
 
-                    <form>
+
+                    {% if request.query_params.get("registered") == "success" %}
+
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        Registration successful. Please log in.
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if error %}
+
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        {{ error }}
+                    </div>
+
+                    {% endif %}
+
+
+                    <form
+                        method="post"
+                        action="/auth/login/browser"
+                    >
+
+                        <!-- Email -->
 
                         <div class="mb-3">
-                            <label class="form-label">
+
+                            <label
+                                for="email"
+                                class="form-label"
+                            >
                                 Email Address
                             </label>
 
                             <input
                                 type="email"
                                 class="form-control"
+                                id="email"
+                                name="email"
+                                value="{{ email or '' }}"
                                 placeholder="Enter your email"
+                                required
+                                autofocus
                             >
+
                         </div>
 
+
+                        <!-- Password -->
+
                         <div class="mb-4">
-                            <label class="form-label">
+
+                            <label
+                                for="password"
+                                class="form-label"
+                            >
                                 Password
                             </label>
 
                             <input
                                 type="password"
                                 class="form-control"
+                                id="password"
+                                name="password"
                                 placeholder="Enter your password"
+                                required
                             >
+
                         </div>
+
+
+                        <!-- Login -->
 
                         <button
                             class="btn btn-primary w-100"
-                            type="submit">
+                            type="submit"
+                        >
+
+                            <i class="bi bi-box-arrow-in-right"></i>
                             Login
+
                         </button>
 
                     </form>
 
-                    <hr>
 
-                    <p class="text-center">
+                    <hr class="my-4">
+
+
+                    <p class="text-center mb-0">
 
                         Don't have an account?
 
-                        <a href="#">
+                        <a
+                            href="/auth/register"
+                            class="text-decoration-none"
+                        >
                             Register
                         </a>
 
@@ -77,5 +137,4 @@
     </div>
 
 </div>
-
 {% endblock %}

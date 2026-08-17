@@ -1,0 +1,786 @@
+{% extends "layout.html" %}
+
+{% block title %}Payroll Reports - OptiLedger AI{% endblock %}
+
+{% block page_content %}
+
+<div class="container-fluid py-4">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Payroll Reports
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review payroll performance and statutory deductions.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a
+                href="/payroll"
+                class="btn btn-outline-secondary"
+            >
+                <i class="bi bi-cash-stack me-1"></i>
+                Payroll
+            </a>
+
+            <a
+                href="/dashboard"
+                class="btn btn-outline-primary"
+            >
+                <i class="bi bi-speedometer2 me-1"></i>
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         LATEST PAYROLL PERIOD
+    ====================================================== -->
+
+    {% if latest_payroll %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <div class="d-flex align-items-center gap-2 mb-2">
+
+                        <h5 class="fw-bold mb-0">
+                            Latest Payroll
+                        </h5>
+
+                        {% if latest_payroll.status == "processed" %}
+
+                            <span class="badge bg-success">
+                                Processed & Locked
+                            </span>
+
+                        {% elif latest_payroll.status == "approved" %}
+
+                            <span class="badge bg-primary">
+                                Approved
+                            </span>
+
+                        {% elif latest_payroll.status == "validated" %}
+
+                            <span class="badge bg-info text-dark">
+                                Validated
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                Draft
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <p class="text-muted mb-0">
+
+                        Payroll period:
+
+                        <strong>
+                            {{ latest_payroll.period_month }}/{{ latest_payroll.period_year }}
+                        </strong>
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    <a
+                        href="/payroll/view/{{ latest_payroll.id }}"
+                        class="btn btn-primary"
+                    >
+                        <i class="bi bi-eye me-1"></i>
+                        View Payroll
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-info border-0 shadow-sm">
+
+        <i class="bi bi-info-circle me-2"></i>
+
+        No payroll runs have been created yet.
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Employees -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Employees
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                {{ total_employees }}
+                            </h3>
+
+                        </div>
+
+                        <div class="text-primary fs-2">
+
+                            <i class="bi bi-people"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Gross Payroll -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Gross Payroll
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(total_gross) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-success fs-2">
+
+                            <i class="bi bi-cash-stack"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYE -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                PAYE
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(total_paye) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-danger fs-2">
+
+                            <i class="bi bi-receipt"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Net Payroll -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <p class="text-muted mb-1">
+                                Net Payroll
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+
+                                ₦{{ "{:,.2f}".format(total_net) }}
+
+                            </h3>
+
+                        </div>
+
+                        <div class="text-info fs-2">
+
+                            <i class="bi bi-wallet2"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATUTORY DEDUCTIONS
+    ====================================================== -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-bank me-2"></i>
+
+                Statutory Deductions
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <!-- Employee Pension -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted">
+                            Employee Pension
+                        </small>
+
+                        <h4 class="fw-bold mt-2 mb-0">
+
+                            ₦{{ "{:,.2f}".format(total_employee_pension) }}
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Employer Pension -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted">
+                            Employer Pension
+                        </small>
+
+                        <h4 class="fw-bold mt-2 mb-0">
+
+                            ₦{{ "{:,.2f}".format(total_employer_pension) }}
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NHF -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted">
+                            NHF
+                        </small>
+
+                        <h4 class="fw-bold mt-2 mb-0">
+
+                            ₦{{ "{:,.2f}".format(total_nhf) }}
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NHIS -->
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted">
+                            NHIS
+                        </small>
+
+                        <h4 class="fw-bold mt-2 mb-0">
+
+                            ₦{{ "{:,.2f}".format(total_nhis) }}
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DEDUCTION SUMMARY
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+
+                        <i class="bi bi-list-check me-2"></i>
+
+                        Deduction Summary
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between border-bottom py-2">
+
+                        <span>
+                            PAYE
+                        </span>
+
+                        <strong>
+                            ₦{{ "{:,.2f}".format(total_paye) }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between border-bottom py-2">
+
+                        <span>
+                            Employee Pension
+                        </span>
+
+                        <strong>
+                            ₦{{ "{:,.2f}".format(total_employee_pension) }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between border-bottom py-2">
+
+                        <span>
+                            NHF
+                        </span>
+
+                        <strong>
+                            ₦{{ "{:,.2f}".format(total_nhf) }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between border-bottom py-2">
+
+                        <span>
+                            NHIS
+                        </span>
+
+                        <strong>
+                            ₦{{ "{:,.2f}".format(total_nhis) }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between pt-3">
+
+                        <span class="fw-bold">
+                            Total Deductions
+                        </span>
+
+                        <strong class="text-danger">
+
+                            ₦{{ "{:,.2f}".format(total_deductions) }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Net Payroll -->
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+
+                        <i class="bi bi-calculator me-2"></i>
+
+                        Payroll Position
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between border-bottom py-3">
+
+                        <span>
+                            Gross Payroll
+                        </span>
+
+                        <strong>
+
+                            ₦{{ "{:,.2f}".format(total_gross) }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between border-bottom py-3">
+
+                        <span>
+                            Total Deductions
+                        </span>
+
+                        <strong class="text-danger">
+
+                            ₦{{ "{:,.2f}".format(total_deductions) }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="d-flex justify-content-between pt-3">
+
+                        <span class="fw-bold">
+                            Net Payroll
+                        </span>
+
+                        <strong class="text-success fs-5">
+
+                            ₦{{ "{:,.2f}".format(total_net) }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYROLL RUN HISTORY
+    ====================================================== -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+
+                    <i class="bi bi-clock-history me-2"></i>
+
+                    Payroll Run History
+
+                </h5>
+
+                <span class="text-muted small">
+
+                    {{ payroll_runs|length }} run(s)
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if payroll_runs %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Period
+                            </th>
+
+                            <th>
+                                Employees
+                            </th>
+
+                            <th>
+                                Gross
+                            </th>
+
+                            <th>
+                                PAYE
+                            </th>
+
+                            <th>
+                                Deductions
+                            </th>
+
+                            <th>
+                                Net
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-end">
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for run in payroll_runs %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+
+                                    {{ run.period_month }}/{{ run.period_year }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                {{ run.employee_count }}
+
+                            </td>
+
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(run.total_gross or 0) }}
+
+                            </td>
+
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(run.total_paye or 0) }}
+
+                            </td>
+
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(run.total_deductions or 0) }}
+
+                            </td>
+
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(run.total_net or 0) }}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if run.status == "processed" %}
+
+                                    <span class="badge bg-success">
+                                        Processed & Locked
+                                    </span>
+
+                                {% elif run.status == "approved" %}
+
+                                    <span class="badge bg-primary">
+                                        Approved
+                                    </span>
+
+                                {% elif run.status == "validated" %}
+
+                                    <span class="badge bg-info text-dark">
+                                        Validated
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Draft
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                <a
+                                    href="/payroll/view/{{ run.id }}"
+                                    class="btn btn-sm btn-outline-primary"
+                                >
+
+                                    <i class="bi bi-eye me-1"></i>
+
+                                    View
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="p-4 text-center text-muted">
+
+                <i class="bi bi-bar-chart fs-2 d-block mb-2"></i>
+
+                No payroll runs available.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+</div>
+
+{% endblock %}

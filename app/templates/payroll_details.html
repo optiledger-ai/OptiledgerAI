@@ -1,0 +1,662 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="mb-1">
+                Payroll Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                Payroll Run #{{ payroll_run.id }}
+            </p>
+        </div>
+
+        <div>
+            <a href="/payroll"
+               class="btn btn-outline-secondary">
+                ← Back to Payroll
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- STATUS MESSAGES -->
+    <!-- ================================================= -->
+
+    {% if request.query_params.get("validation") == "success" %}
+
+        <div class="alert alert-success alert-dismissible fade show">
+            <strong>Payroll Validation Successful</strong><br>
+            This payroll has passed validation and is ready for approval.
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+
+    {% endif %}
+
+
+    {% if request.query_params.get("validation") == "failed" %}
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <strong>Payroll Validation Failed</strong><br>
+            Please review the payroll details and correct any errors.
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if request.query_params.get("approval") == "success" %}
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <strong>Payroll Approved</strong><br>
+            This payroll is ready for processing.
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if request.query_params.get("processing") == "success" %}
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <strong>Payroll Processed Successfully</strong><br>
+            This payroll has been processed and locked.
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endif %}
+
+    <div class="mt-3">
+        <a href="/payroll/view/{{ payroll_run.id }}/register"
+            class="btn btn-outline-primary">
+                View Payroll Register
+        </a>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- PAYROLL SUMMARY -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0">
+                    Payroll Summary
+                </h5>
+
+                {% if payroll_run.status == "draft" %}
+
+                    <span class="badge bg-secondary">
+                        DRAFT
+                    </span>
+
+                {% elif payroll_run.status == "approved" %}
+
+                    <span class="badge bg-warning text-dark">
+                        APPROVED
+                    </span>
+
+                {% elif payroll_run.status == "processed" %}
+
+                    <span class="badge bg-success">
+                        PROCESSED
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary">
+                        {{ payroll_run.status|upper }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <!-- Payroll Period -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Payroll Period
+                    </small>
+
+                    <h5>
+                        {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                    </h5>
+
+                </div>
+
+
+                <!-- Employees -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Employees
+                    </small>
+
+                    <h5>
+                        {{ payroll_run.employee_count }}
+                    </h5>
+
+                </div>
+
+
+                <!-- Gross -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Total Gross
+                    </small>
+
+                    <h5>
+                        ₦{{ "{:,.2f}".format(payroll_run.total_gross or 0) }}
+                    </h5>
+
+                </div>
+
+
+                <!-- Net -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Total Net
+                    </small>
+
+                    <h5 class="text-success">
+                        ₦{{ "{:,.2f}".format(payroll_run.total_net or 0) }}
+                    </h5>
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <div class="row">
+
+                <!-- PAYE -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        PAYE
+                    </small>
+
+                    <div>
+                        ₦{{ "{:,.2f}".format(payroll_run.total_paye or 0) }}
+                    </div>
+
+                </div>
+
+
+                <!-- Employee Pension -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Employee Pension
+                    </small>
+
+                    <div>
+                        ₦{{ "{:,.2f}".format(payroll_run.total_employee_pension or 0) }}
+                    </div>
+
+                </div>
+
+
+                <!-- Employer Pension -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Employer Pension
+                    </small>
+
+                    <div>
+                        ₦{{ "{:,.2f}".format(payroll_run.total_employer_pension or 0) }}
+                    </div>
+
+                </div>
+
+
+                <!-- Total Deductions -->
+
+                <div class="col-md-3 mb-3">
+
+                    <small class="text-muted">
+                        Total Deductions
+                    </small>
+
+                    <div>
+                        ₦{{ "{:,.2f}".format(payroll_run.total_deductions or 0) }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAYROLL ACTIONS -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                Payroll Actions
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+
+            <!-- ========================================= -->
+            <!-- DRAFT -->
+            <!-- ========================================= -->
+
+            {% if can_validate %}
+
+                <div class="alert alert-warning">
+
+                    <strong>
+                        Payroll requires validation
+                    </strong>
+
+                    <br>
+
+                    This payroll is currently in draft status.
+                    Validate the payroll before requesting approval.
+
+                </div>
+
+
+                <form method="post"
+                      action="/payroll/view/{{ payroll_run.id }}/validate">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Validate Payroll
+
+                    </button>
+
+                </form>
+
+
+            <!-- ========================================= -->
+            <!-- VALIDATED -->
+            <!-- ========================================= -->
+
+            {% elif can_approve %}
+
+                <div class="alert alert-success">
+
+                    <strong>
+                        Payroll Validation Successful
+                    </strong>
+
+                    <br>
+
+                    The payroll has passed validation and is ready for approval.
+
+                </div>
+
+
+                <form method="post"
+                      action="/payroll/view/{{ payroll_run.id }}/approve">
+
+                    <input type="hidden"
+                           name="approved_by"
+                           value="1">
+
+                    <button type="submit"
+                            class="btn btn-warning">
+
+                        Approve Payroll
+
+                    </button>
+
+                </form>
+
+
+            <!-- ========================================= -->
+            <!-- APPROVED -->
+            <!-- ========================================= -->
+
+            {% elif can_process %}
+
+                <div class="alert alert-info">
+
+                    <strong>
+                        Payroll Approved
+                    </strong>
+
+                    <br>
+
+                    This payroll has been approved and is ready for processing.
+
+                </div>
+
+
+                <form method="post"
+                      action="/payroll/view/{{ payroll_run.id }}/process">
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        Process Payroll
+
+                    </button>
+
+                </form>
+
+
+            <!-- ========================================= -->
+            <!-- PROCESSED / LOCKED -->
+            <!-- ========================================= -->
+
+            {% elif is_locked %}
+
+                <div class="alert alert-success">
+
+                    <strong>
+                        Payroll Processed and Locked
+                    </strong>
+
+                    <br>
+
+                    This payroll has been processed and can no longer be modified.
+
+                </div>
+
+
+                <span class="badge bg-success fs-6">
+
+                    PROCESSED & LOCKED
+
+                </span>
+
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- EMPLOYEE PAYROLL DETAILS -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                Employee Payroll Details
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped mb-0">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Gross Salary
+                            </th>
+
+                            <th>
+                                PAYE
+                            </th>
+
+                            <th>
+                                Pension
+                            </th>
+
+                            <th>
+                                NHF
+                            </th>
+
+                            <th>
+                                NHIS
+                            </th>
+
+                            <th>
+                                Other Deductions
+                            </th>
+
+                            <th>
+                                Total Deductions
+                            </th>
+
+                            <th>
+                                Net Salary
+                            </th>
+
+                            <th>
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in payroll_items %}
+
+                        <tr>
+
+                            <!-- Number -->
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <!-- Employee -->
+
+                            <td>
+
+                                <strong>
+                                    Employee #{{ item.employee_id }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- Gross -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.gross_salary or 0) }}
+
+                            </td>
+
+
+                            <!-- PAYE -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.paye or 0) }}
+
+                            </td>
+
+
+                            <!-- Employee Pension -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.employee_pension or 0) }}
+
+                            </td>
+
+
+                            <!-- NHF -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.nhf or 0) }}
+
+                            </td>
+
+
+                            <!-- NHIS -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.nhis or 0) }}
+
+                            </td>
+
+
+                            <!-- Other deductions -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.other_deductions or 0) }}
+
+                            </td>
+
+
+                            <!-- Total deductions -->
+
+                            <td>
+
+                                ₦{{ "{:,.2f}".format(item.total_deductions or 0) }}
+
+                            </td>
+
+
+                            <!-- Net -->
+
+                            <td>
+
+                                <strong class="text-success">
+
+                                    ₦{{ "{:,.2f}".format(item.net_salary or 0) }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <!-- Actions -->
+
+                            <td>
+
+                                <a href="/payroll/view/{{ payroll_run.id }}/payslip/{{ item.employee_id }}"
+                                   class="btn btn-sm btn-outline-primary">
+
+                                    View Payslip
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="11"
+                                class="text-center py-4 text-muted">
+
+                                No payroll items found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

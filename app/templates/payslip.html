@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Payslip{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ================================================= -->
+    <!-- ACTIONS -->
+    <!-- ================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <a href="/payroll/view/{{ payroll_run.id }}"
+           class="btn btn-outline-secondary">
+            ← Back to Payroll
+        </a>
+
+        <div class="d-flex gap-2">
+
+            <a href="/payroll/view/{{ payroll_run.id }}/payslip/{{ employee.id }}/pdf"
+               class="btn btn-success">
+
+                Download PDF
+
+            </a>
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-primary">
+
+                Print Payslip
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAYSLIP -->
+    <!-- ================================================= -->
+
+    <div class="card shadow-sm">
+
+        <!-- HEADER -->
+
+        <div class="card-header bg-primary text-white">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <h3 class="mb-1">
+                        OptiLedger AI
+                    </h3>
+
+                    <div>
+                        Employee Payslip
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 text-md-end">
+
+                    <strong>
+                        {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- ================================================= -->
+            <!-- EMPLOYEE INFORMATION -->
+            <!-- ================================================= -->
+
+            <div class="row mb-4">
+
+                <div class="col-md-6">
+
+                    <h5 class="border-bottom pb-2">
+                        Employee Information
+                    </h5>
+
+                    <table class="table table-sm table-borderless">
+
+                        <tr>
+
+                            <th width="40%">
+                                Employee Name
+                            </th>
+
+                            <td>
+                                {{ employee.first_name }}
+                                {{ employee.last_name }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Staff No.
+                            </th>
+
+                            <td>
+                                {{ employee.staff_no }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <td>
+                                {{ employee.department or "N/A" }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Designation
+                            </th>
+
+                            <td>
+                                {{ employee.designation or "N/A" }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Tax ID
+                            </th>
+
+                            <td>
+                                {{ employee.tax_id or "N/A" }}
+                            </td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <h5 class="border-bottom pb-2">
+                        Payroll Information
+                    </h5>
+
+                    <table class="table table-sm table-borderless">
+
+                        <tr>
+
+                            <th width="50%">
+                                Payroll Period
+                            </th>
+
+                            <td>
+                                {{ payroll_run.period_month }}/{{ payroll_run.period_year }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Payroll Status
+                            </th>
+
+                            <td>
+
+                                {% if payroll_run.status == "processed" %}
+
+                                    <span class="badge bg-success">
+                                        PROCESSED
+                                    </span>
+
+                                {% elif payroll_run.status == "approved" %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        APPROVED
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ payroll_run.status|upper }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>
+                                Payroll Run ID
+                            </th>
+
+                            <td>
+                                #{{ payroll_run.id }}
+                            </td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- EARNINGS -->
+            <!-- ================================================= -->
+
+            <h5 class="border-bottom pb-2">
+                Earnings
+            </h5>
+
+            <table class="table table-sm">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>
+                            Description
+                        </th>
+
+                        <th class="text-end">
+                            Amount (₦)
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+
+                        <td>
+                            Basic Salary
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.basic_salary or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Housing Allowance
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.housing_allowance or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Transport Allowance
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.transport_allowance or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Meal Allowance
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.meal_allowance or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Utility Allowance
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.utility_allowance or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Responsibility Allowance
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.responsibility_allowance or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Other Allowances
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.other_allowances or 0) }}
+                        </td>
+
+                    </tr>
+
+
+                    <tr class="table-primary fw-bold">
+
+                        <td>
+                            Gross Salary
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.gross_salary or 0) }}
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+            <!-- ================================================= -->
+            <!-- DEDUCTIONS -->
+            <!-- ================================================= -->
+
+            <h5 class="border-bottom pb-2 mt-4">
+                Deductions
+            </h5>
+
+            <table class="table table-sm">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>
+                            Description
+                        </th>
+
+                        <th class="text-end">
+                            Amount (₦)
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+
+                        <td>
+                            PAYE
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.paye or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Employee Pension
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.employee_pension or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            NHF
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.nhf or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            NHIS
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.nhis or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Staff Debit
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.staff_debit or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Loan Repayment
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.loan_repayment or 0) }}
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>
+                            Other Deductions
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.other_deductions or 0) }}
+                        </td>
+
+                    </tr>
+
+
+                    <tr class="table-warning fw-bold">
+
+                        <td>
+                            Total Deductions
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(payroll_item.total_deductions or 0) }}
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+            <!-- ================================================= -->
+            <!-- NET SALARY -->
+            <!-- ================================================= -->
+
+            <div class="row justify-content-end mt-4">
+
+                <div class="col-md-5">
+
+                    <div class="card border-success">
+
+                        <div class="card-body text-center">
+
+                            <h6 class="text-muted">
+                                NET SALARY
+                            </h6>
+
+                            <h2 class="text-success mb-0">
+
+                                ₦{{ "{:,.2f}".format(payroll_item.net_salary or 0) }}
+
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- EMPLOYER CONTRIBUTION -->
+            <!-- ================================================= -->
+
+            <div class="mt-4">
+
+                <h5 class="border-bottom pb-2">
+                    Employer Contribution
+                </h5>
+
+                <table class="table table-sm">
+
+                    <tr>
+
+                        <td>
+                            Employer Pension
+                        </td>
+
+                        <td class="text-end">
+
+                            ₦{{ "{:,.2f}".format(payroll_item.employer_pension or 0) }}
+
+                        </td>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- FOOTER -->
+            <!-- ================================================= -->
+
+            <div class="text-center text-muted mt-5">
+
+                <small>
+                    This payslip was generated by OptiLedger AI.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- PRINT STYLING -->
+<!-- ===================================================== -->
+
+<style>
+
+@media print {
+
+    .navbar,
+    .sidebar,
+    footer,
+    .btn {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}

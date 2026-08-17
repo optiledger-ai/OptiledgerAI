@@ -1,0 +1,997 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Payroll Anomaly Detection - OptiLedger AI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-robot text-primary me-2"></i>
+                Payroll Anomaly Detection
+            </h2>
+
+            <p class="text-muted mb-0">
+                Identify unusual payroll movements and understand
+                why each item has been flagged.
+            </p>
+
+        </div>
+
+        {% if selected_payroll %}
+
+        <span class="badge bg-light text-dark border px-3 py-2">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            {{ selected_payroll.period_month }}/{{ selected_payroll.period_year }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if selected_payroll %}
+
+    <!-- =====================================================
+         ANALYSIS CONTROLS
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="get"
+                action="/reports/payroll/anomalies"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-7">
+
+                    <label
+                        for="payroll_run_id"
+                        class="form-label fw-semibold"
+                    >
+                        Payroll Run
+                    </label>
+
+                    <select
+                        id="payroll_run_id"
+                        name="payroll_run_id"
+                        class="form-select"
+                    >
+
+                        {% for run in payroll_runs %}
+
+                        <option
+                            value="{{ run.id }}"
+                            {% if selected_payroll and run.id == selected_payroll.id %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ run.period_month }}/{{ run.period_year }}
+                            -
+                            {{ (run.status or "draft")|title }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-3">
+
+                    <label
+                        for="threshold"
+                        class="form-label fw-semibold"
+                    >
+                        Movement Threshold (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="threshold"
+                        name="threshold"
+                        class="form-control"
+                        value="{{ threshold }}"
+                        min="1"
+                        max="100"
+                        step="1"
+                    >
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        <i class="bi bi-search me-1"></i>
+
+                        Analyse
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Total Anomalies
+                    </p>
+
+                    <h3 class="fw-bold mb-0">
+                        {{ result.total_anomalies or 0 }}
+                    </h3>
+
+                    <small class="text-muted">
+                        Items requiring review
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HIGH -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        High Priority
+                    </p>
+
+                    <h3 class="fw-bold text-danger mb-0">
+                        {{ result.high_count or 0 }}
+                    </h3>
+
+                    <small class="text-muted">
+                        Immediate review recommended
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MEDIUM -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Medium Priority
+                    </p>
+
+                    <h3 class="fw-bold text-warning mb-0">
+                        {{ result.medium_count or 0 }}
+                    </h3>
+
+                    <small class="text-muted">
+                        Review recommended
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOW -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Low Priority
+                    </p>
+
+                    <h3 class="fw-bold text-info mb-0">
+                        {{ result.low_count or 0 }}
+                    </h3>
+
+                    <small class="text-muted">
+                        Monitor and review
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ANOMALY CATEGORIES
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Anomaly Categories
+            </h5>
+
+            <small class="text-muted">
+                Distribution of detected payroll exceptions.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Salary Movements
+                        </small>
+
+                        <strong class="fs-5">
+                            {{ result.salary_movement_count or 0 }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            PAYE Anomalies
+                        </small>
+
+                        <strong class="fs-5 text-danger">
+                            {{ result.paye_anomaly_count or 0 }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            Deduction Anomalies
+                        </small>
+
+                        <strong class="fs-5 text-warning">
+                            {{ result.deduction_anomaly_count or 0 }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 col-sm-6">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <small class="text-muted d-block">
+                            New Employees
+                        </small>
+
+                        <strong class="fs-5 text-primary">
+                            {{ result.new_employee_count or 0 }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DETECTED ANOMALIES
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Detected Anomalies
+                    </h5>
+
+                    <small class="text-muted">
+                        Review the evidence, explanation and recommended action.
+                    </small>
+
+                </div>
+
+                <span class="badge bg-light text-dark border">
+                    Threshold: {{ threshold }}%
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if result.anomalies %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Staff No.
+                            </th>
+
+                            <th>
+                                Type
+                            </th>
+
+                            <th>
+                                Severity
+                            </th>
+
+                            <th class="text-end">
+                                Previous
+                            </th>
+
+                            <th class="text-end">
+                                Current
+                            </th>
+
+                            <th class="text-end">
+                                Change
+                            </th>
+
+                            <th>
+                                Explanation
+                            </th>
+
+                            <th>
+                                Recommended Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for anomaly in result.anomalies %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                {{ anomaly.employee_name or "-" }}
+                            </td>
+
+
+                            <td>
+                                {{ anomaly.staff_no or "-" }}
+                            </td>
+
+
+                            <td>
+
+                                {{ anomaly.anomaly_type
+                                    |replace("_", " ")
+                                    |title }}
+
+                                {% if anomaly.component %}
+
+                                <small class="d-block text-muted">
+                                    {{ anomaly.component
+                                        |replace("_", " ")
+                                        |title }}
+                                </small>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if anomaly.severity == "high" %}
+
+                                <span class="badge bg-danger">
+                                    High
+                                </span>
+
+                                {% elif anomaly.severity == "medium" %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Medium
+                                </span>
+
+                                {% elif anomaly.severity == "low" %}
+
+                                <span class="badge bg-info text-dark">
+                                    Low
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-secondary">
+                                    {{ anomaly.severity|default("Review")|title }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                {% if anomaly.previous_value is not none %}
+
+                                {{ "{:,.2f}".format(
+                                    anomaly.previous_value
+                                ) }}
+
+                                {% else %}
+
+                                -
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                {% if anomaly.current_value is not none %}
+
+                                {{ "{:,.2f}".format(
+                                    anomaly.current_value
+                                ) }}
+
+                                {% else %}
+
+                                -
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                {% if anomaly.percentage_change is not none %}
+
+                                {% if anomaly.percentage_change > 0 %}
+
+                                <span class="text-success fw-semibold">
+
+                                    +{{ "{:,.2f}".format(
+                                        anomaly.percentage_change
+                                    ) }}%
+
+                                </span>
+
+                                {% elif anomaly.percentage_change < 0 %}
+
+                                <span class="text-danger fw-semibold">
+
+                                    {{ "{:,.2f}".format(
+                                        anomaly.percentage_change
+                                    ) }}%
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="text-muted">
+                                    0.00%
+                                </span>
+
+                                {% endif %}
+
+                                {% else %}
+
+                                -
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td style="min-width: 300px;">
+
+                                <div class="small">
+
+                                    <strong class="d-block mb-1">
+                                        Why flagged
+                                    </strong>
+
+                                    {% if anomaly.explanation %}
+
+                                    <span class="text-muted">
+                                        {{ anomaly.explanation }}
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="text-muted">
+                                        A significant payroll movement
+                                        was detected.
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+
+                            <td style="min-width: 280px;">
+
+                                <div class="small">
+
+                                    <strong class="d-block mb-1">
+                                        Recommended action
+                                    </strong>
+
+                                    {% if anomaly.review_action %}
+
+                                    <span class="text-muted">
+                                        {{ anomaly.review_action }}
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="text-muted">
+                                        Review the flagged payroll record.
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center p-5">
+
+                <i class="bi bi-check-circle text-success fs-1"></i>
+
+                <h5 class="fw-bold mt-3">
+                    No Anomalies Detected
+                </h5>
+
+                <p class="text-muted mb-0">
+                    No payroll items exceeded the current anomaly
+                    detection threshold.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         EXPLAINABILITY SUMMARY
+    ====================================================== -->
+
+    {% if result.explanations %}
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-lightbulb text-warning me-2"></i>
+
+                Explainable AI Review Summary
+
+            </h5>
+
+            <small class="text-muted">
+                Human-readable reasoning behind detected anomalies.
+            </small>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                {% for item in result.explanations %}
+
+                <div class="col-xl-6">
+
+                    <div class="border rounded p-4 h-100">
+
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    {{ item.employee_name or "Payroll-level anomaly" }}
+                                </h6>
+
+                                {% if item.staff_no %}
+
+                                <small class="text-muted">
+                                    Staff No:
+                                    {{ item.staff_no }}
+                                </small>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            {% if item.severity == "high" %}
+
+                            <span class="badge bg-danger">
+                                High
+                            </span>
+
+                            {% elif item.severity == "medium" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Medium
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-info text-dark">
+                                Low
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <small class="text-muted d-block">
+                                Anomaly
+                            </small>
+
+                            <strong>
+                                {{ item.anomaly_type
+                                    |replace("_", " ")
+                                    |title }}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="row g-3 mb-3">
+
+                            <div class="col-4">
+
+                                <div class="bg-light rounded p-2">
+
+                                    <small class="text-muted d-block">
+                                        Previous
+                                    </small>
+
+                                    <strong>
+                                        {% if item.previous_value is not none %}
+                                            {{ "{:,.2f}".format(
+                                                item.previous_value
+                                            ) }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-4">
+
+                                <div class="bg-light rounded p-2">
+
+                                    <small class="text-muted d-block">
+                                        Current
+                                    </small>
+
+                                    <strong>
+                                        {% if item.current_value is not none %}
+                                            {{ "{:,.2f}".format(
+                                                item.current_value
+                                            ) }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-4">
+
+                                <div class="bg-light rounded p-2">
+
+                                    <small class="text-muted d-block">
+                                        Change
+                                    </small>
+
+                                    <strong>
+
+                                        {% if item.percentage_change is not none %}
+                                            {{ "{:+.2f}".format(
+                                                item.percentage_change
+                                            ) }}%
+                                        {% else %}
+                                            -
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <strong class="d-block mb-1">
+                                Why was this flagged?
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+
+                                {{ item.explanation }}
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="alert alert-light border mb-0">
+
+                            <strong class="d-block mb-1">
+                                Recommended review action
+                            </strong>
+
+                            <p class="text-muted small mb-0">
+
+                                {{ item.review_action }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         AI REVIEW NOTICE
+    ====================================================== -->
+
+    <div class="alert alert-light border mb-4">
+
+        <div class="d-flex align-items-start">
+
+            <i class="bi bi-shield-check text-success fs-4 me-3"></i>
+
+            <div>
+
+                <strong>
+                    Explainable AI
+                </strong>
+
+                <p class="mb-0 mt-1 small text-muted">
+
+                    These explanations identify the payroll evidence
+                    that caused an item to be flagged and suggest an
+                    appropriate human review action. The AI does not
+                    automatically alter payroll calculations or make
+                    statutory decisions.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <div class="d-flex gap-2 flex-wrap mb-5">
+
+        <a
+            href="/reports/payroll/variance?payroll_run_id={{ selected_payroll.id }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-bar-chart-steps me-1"></i>
+            Payroll Variance
+        </a>
+
+
+        <a
+            href="/reports/payroll/forecast"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-graph-up-arrow me-1"></i>
+            Cost Forecast
+        </a>
+
+
+        <a
+            href="/reports/payroll/questions"
+            class="btn btn-outline-success"
+        >
+            <i class="bi bi-robot me-1"></i>
+            Payroll AI Assistant
+        </a>
+
+
+        <a
+            href="/reports"
+            class="btn btn-outline-dark"
+        >
+            <i class="bi bi-folder2-open me-1"></i>
+            Reports
+        </a>
+
+    </div>
+
+
+    {% else %}
+
+    <!-- =====================================================
+         NO PAYROLL
+    ====================================================== -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center p-5">
+
+            <i class="bi bi-file-earmark-x fs-1 text-muted"></i>
+
+            <h5 class="fw-bold mt-3">
+                No Payroll Available
+            </h5>
+
+            <p class="text-muted mb-4">
+                Create and process a payroll run before using
+                anomaly detection.
+            </p>
+
+            <a
+                href="/payroll"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Go to Payroll
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
